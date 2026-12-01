@@ -5,13 +5,13 @@
 [ext_resource type="SpriteFrames" uid="uid://fogro4xjh7gw" path="res://assets/animations/pelanggan.tres" id="Anim_pelanggan"]
 [ext_resource type="SpriteFrames" uid="uid://dpbn7rtm1hl66" path="res://assets/animations/pelanggan_duduk.tres" id="Anim_pelanggan_duduk"]
 [ext_resource type="Script" uid="uid://dp72bullcd3vx" path="res://scripts/pelanggan_jalan.gd" id="Script_Jalan"]
-[ext_resource type="Texture2D" uid="uid://clv4i3erqfbjq" path="res://assets/sprites/final/areaDuduk_mainBg.png" id="Tex_0"]
 [ext_resource type="Texture2D" uid="uid://b0uaat75oxbdp" path="res://assets/sprites/final/Booth.png" id="Tex_1"]
 [ext_resource type="Texture2D" uid="uid://b7f72j5lu356s" path="res://assets/sprites/final/coffe_maker.png" id="Tex_2"]
 [ext_resource type="Texture2D" uid="uid://b86nud3nv4pyi" path="res://assets/sprites/final/display_case.png" id="Tex_3"]
 [ext_resource type="Texture2D" uid="uid://c3smsbh75swth" path="res://assets/sprites/final/areaDuduk_chair.png" id="Tex_4"]
 [ext_resource type="Texture2D" uid="uid://c4xh5ljobt6d" path="res://assets/sprites/final/areaDuduk_table.png" id="Tex_5"]
 [ext_resource type="Texture2D" uid="uid://d3kg5h8blu16x" path="res://assets/sprites/final/pillar.png" id="Tex_Pilar"]
+[ext_resource type="Texture2D" uid="uid://cof5iteyg314n" path="res://assets/sprites/final/microwave1.png" id="Tex_Microwave"]
 
 [sub_resource type="AtlasTexture" id="Atlas_PanelBooth"]
 atlas = ExtResource("Tex_1")
@@ -23,29 +23,14 @@ atlas = ExtResource("Tex_2")
 region = Rect2(319, 156, 658, 901)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="Atlas_Microwave"]
+atlas = ExtResource("Tex_Microwave")
+region = Rect2(286, 373, 740, 607)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="Atlas_Etalase"]
 atlas = ExtResource("Tex_3")
 region = Rect2(313, 300, 687, 618)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_BangkuBelakang1"]
-atlas = ExtResource("Tex_4")
-region = Rect2(559, 224, 1055, 343)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_Meja1"]
-atlas = ExtResource("Tex_5")
-region = Rect2(246, 346, 775, 590)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_BangkuDepan1"]
-atlas = ExtResource("Tex_4")
-region = Rect2(559, 224, 1055, 343)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Atlas_BangkuBelakang2"]
-atlas = ExtResource("Tex_4")
-region = Rect2(559, 224, 1055, 343)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Atlas_Meja2"]
@@ -62,218 +47,6 @@ filter_clip = true
 texture_filter = 1
 position = Vector2(-388, 3)
 
-[node name="Background" type="Sprite2D" parent="." unique_id=1417659724]
-visible = false
-z_index = -100
-scale = Vector2(0.38257173, 0.38277513)
-texture = ExtResource("Tex_0")
-centered = false
-
-[node name="BoothJauh" type="Node2D" parent="." unique_id=412585773]
-
-[node name="Barista" type="AnimatedSprite2D" parent="BoothJauh" unique_id=1673113922]
-visible = false
-position = Vector2(224, 369)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_barista")
-animation = &"make_drink"
-autoplay = "make_drink"
-centered = false
-offset = Vector2(-165, -520)
-
-[node name="PanelBooth" type="Sprite2D" parent="BoothJauh" unique_id=120368165]
-visible = false
-z_index = 10
-position = Vector2(240, 387.30188)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_PanelBooth")
-centered = false
-offset = Vector2(-715.5, -642)
-
-[node name="MesinKopi" type="Sprite2D" parent="BoothJauh" unique_id=1639899833]
-visible = false
-z_index = 20
-position = Vector2(246, 359.64743)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_MesinKopi")
-centered = false
-offset = Vector2(-329, -901)
-
-[node name="Etalase" type="Sprite2D" parent="BoothJauh" unique_id=1447166745]
-visible = false
-z_index = 20
-position = Vector2(266, 355.99127)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_Etalase")
-centered = false
-offset = Vector2(-343.5, -618)
-
-[node name="Dunia" type="Node2D" parent="." unique_id=883552523]
-y_sort_enabled = true
-
-[node name="BangkuBelakang1" type="Sprite2D" parent="Dunia" unique_id=1464380824]
-visible = false
-position = Vector2(78.5, 379.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuBelakang1")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="Meja1" type="Sprite2D" parent="Dunia" unique_id=475463571]
-visible = false
-position = Vector2(78.5, 405.78064)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_Meja1")
-centered = false
-offset = Vector2(-387.5, -590)
-
-[node name="BangkuDepan1" type="Sprite2D" parent="Dunia" unique_id=233330882]
-visible = false
-position = Vector2(78.5, 419.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuDepan1")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="BangkuBelakang2" type="Sprite2D" parent="Dunia" unique_id=1730065852]
-visible = false
-position = Vector2(139.5, 379.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuBelakang2")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="Meja2" type="Sprite2D" parent="Dunia" unique_id=1192747345]
-visible = false
-position = Vector2(139.5, 405.78064)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_Meja2")
-centered = false
-offset = Vector2(-387.5, -590)
-
-[node name="BangkuDepan2" type="Sprite2D" parent="Dunia" unique_id=594457041]
-visible = false
-position = Vector2(139.5, 419.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuDepan2")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="PelangganBelakang" type="AnimatedSprite2D" parent="Dunia" unique_id=2046782207]
-visible = false
-position = Vector2(79, 378)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_pelanggan_duduk")
-animation = &"sit_front"
-autoplay = "sit_front"
-centered = false
-offset = Vector2(-140, -530)
-
-[node name="PelangganDepan" type="AnimatedSprite2D" parent="Dunia" unique_id=186260435]
-visible = false
-position = Vector2(140, 414)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_pelanggan_duduk")
-animation = &"sit_back"
-autoplay = "sit_back"
-centered = false
-offset = Vector2(-140, -530)
-
-[node name="BangkuBelakang3" type="Sprite2D" parent="Dunia" unique_id=224510148]
-visible = false
-position = Vector2(78.5, 379.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuBelakang1")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="Meja3" type="Sprite2D" parent="Dunia" unique_id=749117411]
-visible = false
-position = Vector2(78.5, 405.78064)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_Meja1")
-centered = false
-offset = Vector2(-387.5, -590)
-
-[node name="BangkuDepan3" type="Sprite2D" parent="Dunia" unique_id=1567242130]
-visible = false
-position = Vector2(78.5, 419.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuDepan1")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="BangkuBelakang4" type="Sprite2D" parent="Dunia" unique_id=797962548]
-visible = false
-position = Vector2(139.5, 379.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuBelakang2")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="Meja4" type="Sprite2D" parent="Dunia" unique_id=1272186228]
-visible = false
-position = Vector2(139.5, 405.78064)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_Meja2")
-centered = false
-offset = Vector2(-387.5, -590)
-
-[node name="BangkuDepan4" type="Sprite2D" parent="Dunia" unique_id=987387710]
-visible = false
-position = Vector2(139.5, 419.93082)
-scale = Vector2(2, 2)
-texture = SubResource("Atlas_BangkuDepan2")
-centered = false
-offset = Vector2(-527.5, -343)
-
-[node name="PelangganBelakang2" type="AnimatedSprite2D" parent="Dunia" unique_id=80579250]
-visible = false
-position = Vector2(79, 378)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_pelanggan_duduk")
-animation = &"sit_front"
-autoplay = "sit_front"
-centered = false
-offset = Vector2(-140, -530)
-
-[node name="PelangganDepan2" type="AnimatedSprite2D" parent="Dunia" unique_id=1387410662]
-visible = false
-position = Vector2(140, 414)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_pelanggan_duduk")
-animation = &"sit_back"
-autoplay = "sit_back"
-centered = false
-offset = Vector2(-140, -530)
-
-[node name="PelangganJalan" type="AnimatedSprite2D" parent="Dunia" unique_id=1463733349]
-visible = false
-position = Vector2(50, 550)
-scale = Vector2(2, 2)
-sprite_frames = ExtResource("Anim_pelanggan")
-animation = &"walk_right"
-autoplay = "walk_right"
-centered = false
-offset = Vector2(-105, -270)
-script = ExtResource("Script_Jalan")
-
-[node name="PilarKiri" type="Sprite2D" parent="Dunia" unique_id=664177476]
-visible = false
-position = Vector2(35, 425)
-scale = Vector2(2, 2)
-texture = ExtResource("Tex_Pilar")
-centered = false
-offset = Vector2(-7, -154)
-
-[node name="PilarKanan" type="Sprite2D" parent="Dunia" unique_id=1641338952]
-visible = false
-position = Vector2(176, 425)
-scale = Vector2(2, 2)
-texture = ExtResource("Tex_Pilar")
-centered = false
-offset = Vector2(-7, -154)
-
 [node name="Landscape" type="Node2D" parent="." unique_id=619179474]
 position = Vector2(24.71, 0)
 scale = Vector2(0.68, 0.68)
@@ -285,7 +58,7 @@ texture = ExtResource("1_6y2dy")
 [node name="BoothJauhLandscape" type="Node2D" parent="Landscape" unique_id=1449972372]
 
 [node name="Barista2" type="AnimatedSprite2D" parent="Landscape/BoothJauhLandscape" unique_id=890239236]
-position = Vector2(1683.9791, 592)
+position = Vector2(1726, 592)
 scale = Vector2(0.30566734, 0.30566734)
 sprite_frames = ExtResource("Anim_barista")
 animation = &"make_drink"
@@ -301,18 +74,26 @@ texture = SubResource("Atlas_PanelBooth")
 centered = false
 offset = Vector2(-715.5, -642)
 
+[node name="Microwave2" type="Sprite2D" parent="Landscape/BoothJauhLandscape"]
+z_index = 20
+position = Vector2(1652, 528)
+scale = Vector2(0.086, 0.086)
+texture = SubResource("Atlas_Microwave")
+centered = false
+offset = Vector2(-370, -607)
+
 [node name="MesinKopi2" type="Sprite2D" parent="Landscape/BoothJauhLandscape" unique_id=1097792901]
 z_index = 20
-position = Vector2(1758.2941, 531.00006)
-scale = Vector2(0.10106388, 0.10106388)
+position = Vector2(1796, 531)
+scale = Vector2(0.095, 0.095)
 texture = SubResource("Atlas_MesinKopi")
 centered = false
 offset = Vector2(-329, -901)
 
 [node name="Etalase2" type="Sprite2D" parent="Landscape/BoothJauhLandscape" unique_id=2035024987]
 z_index = 20
-position = Vector2(1851.2214, 524)
-scale = Vector2(0.116504855, 0.116504855)
+position = Vector2(1874, 525)
+scale = Vector2(0.108, 0.108)
 texture = SubResource("Atlas_Etalase")
 centered = false
 offset = Vector2(-343.5, -618)

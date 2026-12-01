@@ -39,11 +39,15 @@ func _check() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	game.simulation.drinking_seconds = 5.0
+	game.simulation.patience_seconds = INF
+	game.simulation.day_duration_seconds = INF
+	game.simulation.coffee_maker_level = 3
 	for i in 5:
 		await process_frame
 	await click(Vector2(1000, 540))
 	check(game.simulation.customers.is_empty(), "Clicking the world does not spawn a customer")
-	await click(Vector2(80, 605))
+	await click(Vector2(265, 605))
 	check(game.get_node("Dapur").visible, "Navigation click switches to kitchen")
 	check(game.simulation.customers.is_empty(), "Navigation click does not spawn a customer")
 	await click(Vector2(1000, 540))
@@ -68,7 +72,7 @@ func _check() -> void:
 		if game.tip_buttons.size() == 2:
 			break
 	check(game.simulation.coins == 40 and game.tip_buttons.size() == 2, "Two coffees paid, two tips waiting")
-	await click(Vector2(265, 605))
+	await click(Vector2(80, 605))
 	var next_id = game.simulation.next_id
 	for slot in [0, 1]:
 		var tip = game.tip_buttons[slot]
@@ -83,7 +87,8 @@ func _check() -> void:
 		check(game.simulation.coins == before + amount and not game.tip_buttons.has(slot), "Click or touch claims exactly one tip")
 		check(game.simulation.next_id == next_id, "Claim does not spawn a customer")
 		check(counter.pulse != last_pulse and counter.get_node("JumlahCoin").text == str(before + amount), "Claim refreshes the counter and pulses its coin")
-	await click(Vector2(1080, 30))
+	var ulangi: Control = game.get_node("HUD/Ulangi")
+	await click(ulangi.get_global_transform_with_canvas() * (ulangi.size / 2.0))
 	check(game.simulation.customers.is_empty(), "Reset button clears all customers without spawning")
 	check(game.simulation.coins == 0 and counter.get_node("Icon").scale == Vector2.ONE, "Reset cancels the coin pulse")
 	if not failed:
