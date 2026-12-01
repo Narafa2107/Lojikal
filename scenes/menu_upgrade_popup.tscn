@@ -1,417 +1,131 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="../assets/ui/popupMenu.png" id="Panel"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/sourdoughCranberry.png" id="Icon0"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/sourdoughCokelat.png" id="Icon1"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/cookie_Cokelat.png" id="Icon2"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/cookie_RedVelvet.png" id="Icon3"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/cookies_Marshmallow.png" id="Icon4"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/Americano.png" id="Icon5"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/cappucino.png" id="Icon6"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/latte.png" id="Icon7"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/matcha.png" id="Icon8"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/Redvelvet.png" id="Icon9"]
-[ext_resource type="Texture2D" path="../assets/sprites/final/hazelnutChoco.png" id="Icon10"]
+[ext_resource type="Script" path="res://scripts/menu_upgrade_popup.gd" id="PopupScript"]
 
-[sub_resource type="StyleBoxFlat" id="ButtonStyle"]
-bg_color = Color(0.87, 0.63, 0.29, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.17, 0.10, 1)
+[sub_resource type="StyleBoxFlat" id="PopupFrame"]
+bg_color = Color(0.976, 0.937, 0.839, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.271, 0.141, 0.078, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
 
 [node name="MenuUpgrade" type="Control"]
 texture_filter = 1
-custom_minimum_size = Vector2(560, 320)
-offset_right = 560.0
-offset_bottom = 320.0
+custom_minimum_size = Vector2(660, 410)
+offset_right = 660.0
+offset_bottom = 410.0
+script = ExtResource("PopupScript")
 
-[node name="Panel" type="TextureRect" parent="."]
-offset_right = 560.0
-offset_bottom = 320.0
+[node name="Panel" type="Panel" parent="."]
+offset_right = 660.0
+offset_bottom = 410.0
 mouse_filter = 2
-texture = ExtResource("Panel")
+theme_override_styles/panel = SubResource("PopupFrame")
+
+[node name="HeaderIconBox" type="Panel" parent="."]
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 62.0
+offset_bottom = 58.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="HeaderIconBox"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subjudul" type="Label" parent="."]
+offset_left = 74.0
+offset_top = 18.0
+offset_right = 580.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.541, 0.396, 0.278, 1)
+theme_override_font_sizes/font_size = 12
+text = "LOJIKAL CAFE"
 
 [node name="Judul" type="Label" parent="."]
-offset_left = 28.0
-offset_top = 18.0
-offset_right = 470.0
-offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 22
-text = "Upgrade Menu"
+offset_left = 74.0
+offset_top = 34.0
+offset_right = 580.0
+offset_bottom = 62.0
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 20
+text = "Upgrade Menu (1/11)"
 
 [node name="Tutup" type="Button" parent="."]
-offset_left = 495.0
-offset_top = 19.0
-offset_right = 531.0
-offset_bottom = 49.0
+offset_left = 600.0
+offset_top = 18.0
+offset_right = 638.0
+offset_bottom = 56.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.98, 0.92, 1)
+theme_override_font_sizes/font_size = 18
 text = "×"
-theme_override_styles/normal = SubResource("ButtonStyle")
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+offset_left = 22.0
+offset_top = 70.0
+offset_right = 638.0
+offset_bottom = 106.0
+theme_override_constants/separation = 8
+
+[node name="Minuman" type="Button" parent="Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_pressed = true
+text = "Minuman (1/6)"
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_hover_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_pressed_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Makanan" type="Button" parent="Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+text = "Makanan (0/5)"
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_hover_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_pressed_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Fasilitas" type="Button" parent="Tabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+text = "Fasilitas (0/25)"
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_hover_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_colors/font_pressed_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 14
 
 [node name="Daftar" type="ScrollContainer" parent="."]
-offset_left = 28.0
-offset_top = 58.0
-offset_right = 532.0
-offset_bottom = 294.0
+offset_left = 22.0
+offset_top = 116.0
+offset_right = 638.0
+offset_bottom = 388.0
 horizontal_scroll_mode = 0
 
 [node name="Rows" type="VBoxContainer" parent="Daftar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
-
-[node name="sourdough_cranberry" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/sourdough_cranberry"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon0")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/sourdough_cranberry"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Sourdough cranberry"
-
-[node name="Level" type="Label" parent="Daftar/Rows/sourdough_cranberry"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/sourdough_cranberry"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="sourdough_cokelat" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/sourdough_cokelat"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon1")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/sourdough_cokelat"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Sourdough cokelat"
-
-[node name="Level" type="Label" parent="Daftar/Rows/sourdough_cokelat"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/sourdough_cokelat"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="cookies_cokelat" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/cookies_cokelat"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon2")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/cookies_cokelat"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Cookies cokelat"
-
-[node name="Level" type="Label" parent="Daftar/Rows/cookies_cokelat"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/cookies_cokelat"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="cookies_red_velvet" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/cookies_red_velvet"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon3")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/cookies_red_velvet"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Cookies red velvet"
-
-[node name="Level" type="Label" parent="Daftar/Rows/cookies_red_velvet"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/cookies_red_velvet"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="cookies_marshmallow" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/cookies_marshmallow"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon4")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/cookies_marshmallow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Cookies marshmallow"
-
-[node name="Level" type="Label" parent="Daftar/Rows/cookies_marshmallow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/cookies_marshmallow"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="americano" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/americano"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon5")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/americano"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Americano"
-
-[node name="Level" type="Label" parent="Daftar/Rows/americano"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/americano"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="cappuccino" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/cappuccino"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon6")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/cappuccino"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Cappuccino"
-
-[node name="Level" type="Label" parent="Daftar/Rows/cappuccino"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/cappuccino"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="latte" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/latte"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon7")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/latte"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Latte"
-
-[node name="Level" type="Label" parent="Daftar/Rows/latte"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/latte"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="matcha" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/matcha"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon8")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/matcha"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Matcha"
-
-[node name="Level" type="Label" parent="Daftar/Rows/matcha"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/matcha"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="red_velvet" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/red_velvet"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon9")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/red_velvet"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Red velvet"
-
-[node name="Level" type="Label" parent="Daftar/Rows/red_velvet"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/red_velvet"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[node name="hazelnut_cokelat" type="HBoxContainer" parent="Daftar/Rows"]
-custom_minimum_size = Vector2(480, 54)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Daftar/Rows/hazelnut_cokelat"]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = ExtResource("Icon10")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Nama" type="Label" parent="Daftar/Rows/hazelnut_cokelat"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_font_sizes/font_size = 16
-text = "Hazelnut cokelat"
-
-[node name="Level" type="Label" parent="Daftar/Rows/hazelnut_cokelat"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.40, 0.25, 0.15, 1)
-text = "Lv. 1"
-
-[node name="Upgrade" type="Button" parent="Daftar/Rows/hazelnut_cokelat"]
-custom_minimum_size = Vector2(88, 40)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.27, 0.14, 0.09, 1)
-theme_override_styles/normal = SubResource("ButtonStyle")
-text = "Upgrade"
-
-[connection signal="pressed" from="Tutup" to="." method="hide"]

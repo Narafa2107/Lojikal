@@ -25,6 +25,11 @@ func _check() -> void:
 	game.set_process(false)
 	var state = game.get_node("Simulation")
 	state.arrival_countdown = INF
+	state.unlocked_tables = 3
+	state.coffee_maker_level = 3
+	state.drinking_seconds = 5.0
+	state.patience_seconds = INF
+	state.day_duration_seconds = INF
 	check(state.customers.is_empty(), "Game should start empty")
 	check(game.views[0].barista.animation == &"idle", "Dining barista starts idle")
 	add_customer()
@@ -60,7 +65,7 @@ func _check() -> void:
 	game.get_node("HUD/Navigasi/AreaDuduk").pressed.emit()
 	var walked_forward := [false, false]
 	var turned_toward_tables := [false, false]
-	for frame in 32:
+	for frame in 38:
 		tick(0.1)
 		if state.customers[0].phase != "to_seat":
 			continue
@@ -153,7 +158,7 @@ func _check() -> void:
 	var expected_balance = state.coins
 	for i in 2:
 		var amount = state.claim_tip(0)
-		check(amount >= 5 and amount <= 10, "Each guest leaves 5 to 10 coins")
+		check(amount == 2, "Happy guest tips 10% of 20 coins (2 coins)")
 		expected_balance += amount
 		check(state.coins == expected_balance, "Each click credits one tip")
 	check(not game.tip_buttons.has(0) and state.claim_tip(0) == 0, "An empty tip cannot pay again")
