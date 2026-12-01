@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/animations/coin_spin.tres" id="Spin"]
+
+[node name="TipCoin" type="TextureButton"]
+visible = false
+texture_filter = 1
+z_index = 80
+offset_left = -33.0
+offset_top = -111.0
+offset_right = 33.0
+offset_bottom = -45.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+accessibility_name = "Ambil tip"
+
+[node name="Coin" type="AnimatedSprite2D" parent="."]
+position = Vector2(33, 33)
+sprite_frames = ExtResource("Spin")
+animation = &"spin"
+autoplay = "spin"

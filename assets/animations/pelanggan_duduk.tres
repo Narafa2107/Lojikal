@@ -1,0 +1,52 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://dpbn7rtm1hl66"]
+
+[ext_resource type="Texture2D" uid="uid://khbk0j5dgaqy" path="res://assets/sprites/final/areaDuduk_Pelanggan.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame_2"]
+atlas = ExtResource("1")
+region = Rect2(1249, 112, 216, 501)
+margin = Rect2(32, 29, 64, 29)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_3"]
+atlas = ExtResource("1")
+region = Rect2(1792, 112, 238, 501)
+margin = Rect2(21, 29, 42, 29)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_0"]
+atlas = ExtResource("1")
+region = Rect2(162, 112, 219, 501)
+margin = Rect2(30, 29, 61, 29)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_1"]
+atlas = ExtResource("1")
+region = Rect2(705, 112, 219, 501)
+margin = Rect2(30, 29, 61, 29)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_3")
+}],
+"loop": 1,
+"name": &"sit_back",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1")
+}],
+"loop": 1,
+"name": &"sit_front",
+"speed": 2.0
+}]

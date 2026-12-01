@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bkmi8emlem48g"]
+
+[ext_resource type="Texture2D" uid="uid://dlvu0f5bpp1dm" path="res://assets/ui/coin_icon.png" id="Coin"]
+[ext_resource type="Texture2D" uid="uid://3mdvu8qn3xif" path="res://assets/ui/coin_counter.png" id="Panel"]
+[ext_resource type="Script" uid="uid://nnh6o7xwjpct" path="res://scripts/coin_counter.gd" id="Pulse"]
+
+[node name="CoinCounter" type="Control" unique_id=1259744053]
+texture_filter = 1
+custom_minimum_size = Vector2(240, 56)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 240.0
+offset_bottom = 56.0
+mouse_filter = 2
+script = ExtResource("Pulse")
+
+[node name="Panel" type="TextureRect" parent="." unique_id=1073123302]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 56.0
+mouse_filter = 2
+texture = ExtResource("Panel")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=823883021]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 48.0
+offset_bottom = 47.0
+pivot_offset = Vector2(16, 16)
+mouse_filter = 2
+texture = ExtResource("Coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="JumlahCoin" type="Label" parent="." unique_id=1535451633]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 8.0
+offset_right = 222.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.267, 0.145, 0.122, 1)
+theme_override_font_sizes/font_size = 24
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1

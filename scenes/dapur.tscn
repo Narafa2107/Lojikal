@@ -1,0 +1,231 @@
+[gd_scene format=3 uid="uid://b0b0nf6fcrmx"]
+
+[ext_resource type="Texture2D" uid="uid://diis262ku78ly" path="res://assets/sprites/final/BG_Landscape_Cashier.png" id="1_5x8dh"]
+[ext_resource type="Texture2D" uid="uid://r27b6e73dlh3" path="res://assets/sprites/final/menu depan booth_landscape.png" id="11_r5fjw"]
+[ext_resource type="Texture2D" uid="uid://cv7013nqxiian" path="res://assets/sprites/final/meja depan booth_landscape.png" id="12_ardl5"]
+[ext_resource type="Texture2D" uid="uid://d06cux5rky7bg" path="res://assets/sprites/final/kursi depan booth_Landscape.png" id="13_pm1cu"]
+[ext_resource type="SpriteFrames" uid="uid://c8egdopekylo4" path="res://assets/animations/barista.tres" id="Anim_barista"]
+[ext_resource type="SpriteFrames" uid="uid://fogro4xjh7gw" path="res://assets/animations/pelanggan.tres" id="Anim_pelanggan"]
+[ext_resource type="Texture2D" uid="uid://cjc5ai0emjc2g" path="res://assets/sprites/final/cashier_mainBg.png" id="Tex_0"]
+[ext_resource type="Texture2D" uid="uid://dnbwn6smvy43c" path="res://assets/sprites/final/menu_Board.png" id="Tex_1"]
+[ext_resource type="Texture2D" uid="uid://b0uaat75oxbdp" path="res://assets/sprites/final/Booth.png" id="Tex_2"]
+[ext_resource type="Texture2D" uid="uid://b7f72j5lu356s" path="res://assets/sprites/final/coffe_maker.png" id="Tex_3"]
+[ext_resource type="Texture2D" uid="uid://b86nud3nv4pyi" path="res://assets/sprites/final/display_case.png" id="Tex_4"]
+[ext_resource type="Texture2D" uid="uid://ct3f8wkqv57lv" path="res://assets/sprites/final/table_infront_of_cashier.png" id="Tex_5"]
+[ext_resource type="Texture2D" uid="uid://jw1xldcdd4fw" path="res://assets/sprites/final/chair_infront_of_cashier.png" id="Tex_6"]
+
+[sub_resource type="AtlasTexture" id="Atlas_PapanMenu"]
+atlas = ExtResource("Tex_1")
+region = Rect2(202, 135, 637, 1234)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_PanelBooth"]
+atlas = ExtResource("Tex_2")
+region = Rect2(102, 163, 1431, 642)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_MesinKopi"]
+atlas = ExtResource("Tex_3")
+region = Rect2(319, 156, 658, 901)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_Etalase"]
+atlas = ExtResource("Tex_4")
+region = Rect2(313, 300, 687, 618)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_MejaPanjang"]
+atlas = ExtResource("Tex_5")
+region = Rect2(137, 105, 714, 1304)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_KursiBelakang"]
+atlas = ExtResource("Tex_6")
+region = Rect2(140, 180, 644, 1242)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Atlas_KursiDepan"]
+atlas = ExtResource("Tex_6")
+region = Rect2(140, 180, 644, 1242)
+filter_clip = true
+
+[node name="Dapur" type="Node2D" unique_id=1201731582]
+texture_filter = 1
+position = Vector2(-546, 13)
+
+[node name="CashierMainBg" type="Sprite2D" parent="." unique_id=795693658]
+visible = false
+position = Vector2(179.12502, 319.90326)
+scale = Vector2(0.38018063, 0.38018063)
+texture = ExtResource("Tex_0")
+
+[node name="PapanMenu" type="Sprite2D" parent="." unique_id=208512299]
+visible = false
+position = Vector2(57.000004, 306)
+scale = Vector2(0.05965464, 0.059654642)
+texture = SubResource("Atlas_PapanMenu")
+centered = false
+offset = Vector2(-318.5, -1234)
+
+[node name="Konter" type="Node2D" parent="." unique_id=2137223450]
+position = Vector2(28.425, 67.13082)
+scale = Vector2(0.85, 0.85)
+
+[node name="PanelBooth" type="Sprite2D" parent="Konter" unique_id=1419508790]
+visible = false
+z_index = 1
+position = Vector2(163.69118, 423.37543)
+scale = Vector2(0.0944424, 0.10831586)
+texture = SubResource("Atlas_PanelBooth")
+centered = false
+offset = Vector2(-715.5, -642)
+
+[node name="Barista2" type="AnimatedSprite2D" parent="Konter" unique_id=71577479]
+visible = false
+position = Vector2(135.38235, 402.199)
+scale = Vector2(0.2032085, 0.20320855)
+sprite_frames = ExtResource("Anim_barista")
+animation = &"make_drink"
+autoplay = "make_drink"
+centered = false
+offset = Vector2(-165, -520)
+metadata/_edit_group_ = true
+
+[node name="MesinKopi2" type="Sprite2D" parent="Konter" unique_id=707997257]
+visible = false
+z_index = 20
+position = Vector2(166.55878, 357.49316)
+scale = Vector2(0.05346014, 0.053460144)
+texture = SubResource("Atlas_MesinKopi")
+centered = false
+offset = Vector2(-329, -901)
+metadata/_edit_group_ = true
+
+[node name="Etalase2" type="Sprite2D" parent="Konter" unique_id=1759081907]
+visible = false
+z_index = 20
+position = Vector2(207.73532, 357.4931)
+scale = Vector2(0.056475405, 0.056475405)
+texture = SubResource("Atlas_Etalase")
+centered = false
+offset = Vector2(-343.5, -618)
+metadata/_edit_group_ = true
+
+[node name="Dunia" type="Node2D" parent="." unique_id=1608070264]
+z_index = 30
+y_sort_enabled = true
+
+[node name="MejaPanjang" type="Sprite2D" parent="Dunia" unique_id=1665825463]
+visible = false
+position = Vector2(67.5, 481.40616)
+scale = Vector2(0.085434176, 0.085434176)
+texture = SubResource("Atlas_MejaPanjang")
+centered = false
+offset = Vector2(-357, -1304)
+
+[node name="KursiBelakang" type="Sprite2D" parent="Dunia" unique_id=1769013299]
+visible = false
+z_index = 10
+position = Vector2(105.99999, 446.99997)
+scale = Vector2(0.038819876, 0.038819876)
+texture = SubResource("Atlas_KursiBelakang")
+centered = false
+offset = Vector2(-322, -1242)
+
+[node name="KursiDepan" type="Sprite2D" parent="Dunia" unique_id=815656808]
+visible = false
+z_index = 10
+position = Vector2(93, 479.85715)
+scale = Vector2(0.049689442, 0.049689442)
+texture = SubResource("Atlas_KursiDepan")
+centered = false
+offset = Vector2(-322, -1242)
+
+[node name="Pelanggan" type="AnimatedSprite2D" parent="Dunia" unique_id=1351745906]
+visible = false
+position = Vector2(292.55554, 542)
+scale = Vector2(0.50052905, 0.5005291)
+sprite_frames = ExtResource("Anim_pelanggan")
+animation = &"idle_right"
+centered = false
+offset = Vector2(-105, -270)
+flip_h = true
+
+[node name="Landscape" type="Node2D" parent="." unique_id=514226660]
+scale = Vector2(0.675, 0.675)
+
+[node name="BgLandscapeCashier" type="Sprite2D" parent="Landscape" unique_id=1126745768]
+position = Vector2(1659.7037, 455.68518)
+texture = ExtResource("1_5x8dh")
+
+[node name="MenuDepanBoothLandscape" type="Sprite2D" parent="Landscape" unique_id=1158928823]
+position = Vector2(1171.6489, 379.0045)
+scale = Vector2(0.1300681, 0.12575293)
+texture = ExtResource("11_r5fjw")
+
+[node name="Konter_Landscape" type="Node2D" parent="Landscape" unique_id=1540961186]
+
+[node name="Barista" type="AnimatedSprite2D" parent="Landscape/Konter_Landscape" unique_id=2063042891]
+position = Vector2(1473.7036, 687.01843)
+scale = Vector2(0.5434061, 0.54309124)
+sprite_frames = ExtResource("Anim_barista")
+animation = &"make_drink"
+autoplay = "make_drink"
+centered = false
+offset = Vector2(-165, -520)
+
+[node name="PanelBooth2" type="Sprite2D" parent="Landscape/Konter_Landscape" unique_id=239258217]
+z_index = 1
+position = Vector2(1586.2964, 802.57404)
+scale = Vector2(0.3696258, 0.38940814)
+texture = SubResource("Atlas_PanelBooth")
+centered = false
+offset = Vector2(-715.5, -642)
+
+[node name="MesinKopi" type="Sprite2D" parent="Landscape/Konter_Landscape" unique_id=477420906]
+z_index = 20
+position = Vector2(1592.7035, 557.6852)
+scale = Vector2(0.15547124, 0.15547125)
+texture = SubResource("Atlas_MesinKopi")
+centered = false
+offset = Vector2(-329, -901)
+
+[node name="Etalase" type="Sprite2D" parent="Landscape/Konter_Landscape" unique_id=1011547074]
+z_index = 20
+position = Vector2(1724.7037, 559.6852)
+scale = Vector2(0.17475735, 0.17475735)
+texture = SubResource("Atlas_Etalase")
+centered = false
+offset = Vector2(-343.5, -618)
+
+[node name="Dunia_Landscape" type="Node2D" parent="Landscape" unique_id=222160681]
+z_index = 1
+
+[node name="MejaDepanBoothLandscape" type="Sprite2D" parent="Landscape/Dunia_Landscape" unique_id=1686827299]
+position = Vector2(1138.4537, 722.63043)
+scale = Vector2(0.23396374, 0.23396376)
+texture = ExtResource("12_ardl5")
+
+[node name="KursiDepanBoothLandscape2" type="Sprite2D" parent="Landscape/Dunia_Landscape" unique_id=359756736]
+position = Vector2(1324.6359, 749.95575)
+scale = Vector2(0.12496202, 0.13056704)
+texture = ExtResource("13_pm1cu")
+
+[node name="KursiDepanBoothLandscape" type="Sprite2D" parent="Landscape/Dunia_Landscape" unique_id=344665256]
+position = Vector2(1239.7662, 790.17755)
+scale = Vector2(0.14543945, 0.14543943)
+texture = ExtResource("13_pm1cu")
+
+[node name="JalurPelanggan" type="Node2D" parent="Landscape" unique_id=1502883577]
+
+[node name="Masuk" type="Marker2D" parent="Landscape/JalurPelanggan" unique_id=693366191]
+position = Vector2(2560, 860)
+
+[node name="Booth" type="Marker2D" parent="Landscape/JalurPelanggan" unique_id=1130231886]
+position = Vector2(1580, 860)
+
+[node name="Lorong" type="Marker2D" parent="Landscape/JalurPelanggan" unique_id=1120979476]
+position = Vector2(1580, 900)
+
+[node name="KeMeja" type="Marker2D" parent="Landscape/JalurPelanggan" unique_id=1406868388]
+position = Vector2(720, 900)
