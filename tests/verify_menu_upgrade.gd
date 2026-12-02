@@ -199,4 +199,6 @@ func _check() -> void:
 
 	if not failed:
 		print("PASS: bubble phases (menu order / hidden walk / happy mood), 3 separated tabs, soft gating, dynamic etalase, reset")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

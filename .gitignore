@@ -4,3 +4,6 @@
 
 # Local Godot AI MCP plugin
 addons/godot_ai/
+
+# Export builds
+/build/

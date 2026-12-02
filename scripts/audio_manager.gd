@@ -23,6 +23,8 @@ var dining_amb_player: AudioStreamPlayer
 var music_volume: float = 1.0
 var sfx_volume: float = 1.0
 var ambience_volume: float = 1.0
+var settings_path: String = SETTINGS_PATH
+var persistence_enabled: bool = true
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 var _amb_active: bool = false
@@ -33,7 +35,8 @@ var play_counts: Dictionary = {"cashier": 0, "coin_tip": 0, "ui_click": 0, "tap"
 
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless":
+	persistence_enabled = DisplayServer.get_name() != "headless"
+	if persistence_enabled:
 		load_settings()
 
 	bgm_player = AudioStreamPlayer.new()
@@ -63,6 +66,23 @@ func _ready() -> void:
 		sfx.name = "SFXPlayer_%d" % i
 		add_child(sfx)
 		_sfx_pool.append(sfx)
+
+
+func _exit_tree() -> void:
+	if _amb_tween:
+		_amb_tween.kill()
+		_amb_tween = null
+	if _dining_amb_tween:
+		_dining_amb_tween.kill()
+		_dining_amb_tween = null
+	for player in [bgm_player, amb_player, dining_amb_player]:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+	for sfx in _sfx_pool:
+		if is_instance_valid(sfx):
+			sfx.stop()
+			sfx.stream = null
 
 
 func _on_bgm_finished() -> void:
@@ -123,27 +143,90 @@ func play_upgrade() -> void:
 	_play_sfx(SFX_UPGRADE, -4.0, 1.0)
 
 
+func _fade_floor_db(target_db: float) -> float:
+	return maxf(MUTE_DB, minf(AMB_SILENT_DB, target_db - 18.0))
+
+
+func _update_ambience_player(
+	player: AudioStreamPlayer,
+	active: bool,
+	base_db: float,
+	current_tween: Tween,
+	fade_in_sec: float,
+	fade_out_sec: float,
+	is_still_inactive: Callable
+) -> Tween:
+	if current_tween:
+		current_tween.kill()
+	if player == null:
+		return null
+	if active:
+		if ambience_volume <= 0.001:
+			player.volume_db = MUTE_DB
+			if player.playing:
+				player.stop()
+			return null
+		var target_db := _effective_db(base_db, ambience_volume)
+		var floor_db := _fade_floor_db(target_db)
+		if not player.playing:
+			player.volume_db = floor_db
+			player.play()
+		var tw := create_tween()
+		tw.tween_property(player, "volume_db", target_db, fade_in_sec)
+		return tw
+	if player.playing:
+		if ambience_volume <= 0.001 or player.volume_db <= AMB_SILENT_DB:
+			player.volume_db = MUTE_DB
+			player.stop()
+			return null
+		var floor_db := _fade_floor_db(player.volume_db)
+		var tw := create_tween()
+		tw.tween_property(player, "volume_db", floor_db, fade_out_sec)
+		tw.tween_callback(func():
+			if is_still_inactive.call() and player:
+				player.stop()
+		)
+		return tw
+	return null
+
+
+func _sync_ambience_player_volume(player: AudioStreamPlayer, active: bool, base_db: float, current_tween: Tween) -> Tween:
+	if player == null:
+		return current_tween
+	if active:
+		if current_tween:
+			current_tween.kill()
+		if ambience_volume <= 0.001:
+			player.volume_db = MUTE_DB
+			if player.playing:
+				player.stop()
+		else:
+			player.volume_db = _effective_db(base_db, ambience_volume)
+			if not player.playing:
+				player.play()
+		return null
+	if ambience_volume <= 0.001 and player.playing:
+		if current_tween:
+			current_tween.kill()
+		player.volume_db = MUTE_DB
+		player.stop()
+		return null
+	return current_tween
+
+
 func set_kitchen_brew_ambience(active: bool) -> void:
 	if active == _amb_active:
 		return
 	_amb_active = active
-	if _amb_tween:
-		_amb_tween.kill()
-		_amb_tween = null
-	if active:
-		if not amb_player.playing:
-			amb_player.volume_db = AMB_SILENT_DB
-			amb_player.play()
-		_amb_tween = create_tween()
-		_amb_tween.tween_property(amb_player, "volume_db", _effective_db(AMB_VOLUME_DB, ambience_volume), 0.18)
-	else:
-		if amb_player.playing:
-			_amb_tween = create_tween()
-			_amb_tween.tween_property(amb_player, "volume_db", AMB_SILENT_DB, 0.22)
-			_amb_tween.tween_callback(func():
-				if not _amb_active and amb_player:
-					amb_player.stop()
-			)
+	_amb_tween = _update_ambience_player(
+		amb_player,
+		active,
+		AMB_VOLUME_DB,
+		_amb_tween,
+		0.18,
+		0.22,
+		func() -> bool: return not _amb_active
+	)
 
 
 func is_kitchen_ambience_active() -> bool:
@@ -154,23 +237,15 @@ func set_dining_ambience(active: bool) -> void:
 	if active == _dining_amb_active:
 		return
 	_dining_amb_active = active
-	if _dining_amb_tween:
-		_dining_amb_tween.kill()
-		_dining_amb_tween = null
-	if active:
-		if not dining_amb_player.playing:
-			dining_amb_player.volume_db = AMB_SILENT_DB
-			dining_amb_player.play()
-		_dining_amb_tween = create_tween()
-		_dining_amb_tween.tween_property(dining_amb_player, "volume_db", _effective_db(DINING_AMB_VOLUME_DB, ambience_volume), 0.25)
-	else:
-		if dining_amb_player.playing:
-			_dining_amb_tween = create_tween()
-			_dining_amb_tween.tween_property(dining_amb_player, "volume_db", AMB_SILENT_DB, 0.25)
-			_dining_amb_tween.tween_callback(func():
-				if not _dining_amb_active and dining_amb_player:
-					dining_amb_player.stop()
-			)
+	_dining_amb_tween = _update_ambience_player(
+		dining_amb_player,
+		active,
+		DINING_AMB_VOLUME_DB,
+		_dining_amb_tween,
+		0.25,
+		0.25,
+		func() -> bool: return not _dining_amb_active
+	)
 
 
 func is_dining_ambience_active() -> bool:
@@ -192,31 +267,23 @@ func set_sfx_volume(level: float) -> void:
 
 func set_ambience_volume(level: float) -> void:
 	ambience_volume = clampf(level, 0.0, 1.0)
-	if _amb_active and amb_player:
-		if _amb_tween:
-			_amb_tween.kill()
-			_amb_tween = null
-		amb_player.volume_db = _effective_db(AMB_VOLUME_DB, ambience_volume)
-	if _dining_amb_active and dining_amb_player:
-		if _dining_amb_tween:
-			_dining_amb_tween.kill()
-			_dining_amb_tween = null
-		dining_amb_player.volume_db = _effective_db(DINING_AMB_VOLUME_DB, ambience_volume)
+	_amb_tween = _sync_ambience_player_volume(amb_player, _amb_active, AMB_VOLUME_DB, _amb_tween)
+	_dining_amb_tween = _sync_ambience_player_volume(dining_amb_player, _dining_amb_active, DINING_AMB_VOLUME_DB, _dining_amb_tween)
 
 
 func save_settings() -> void:
-	if DisplayServer.get_name() == "headless":
+	if not persistence_enabled:
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("audio", "ambience", ambience_volume)
-	cfg.save(SETTINGS_PATH)
+	cfg.save(settings_path)
 
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) != OK:
+	if cfg.load(settings_path) != OK:
 		return
 	music_volume = clampf(float(cfg.get_value("audio", "music", 1.0)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("audio", "sfx", 1.0)), 0.0, 1.0)

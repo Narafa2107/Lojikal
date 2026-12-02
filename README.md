@@ -47,15 +47,15 @@
 
 1. Buka **Godot Engine 4.7+** (*GL Compatibility*).
 2. Import atau buka file `project.godot`.
-3. Tekan **F5** untuk menjalankan dari scene utama (`scenes/main.tscn`).
+3. Tekan **F5** untuk menjalankan dari scene utama (`scenes/loading_screen.tscn` yang otomatis masuk ke `scenes/main.tscn`).
 
 ## Struktur Proyek
 
 ```text
 Lojikal/
-├── assets/    # Sprite karakter, peralatan, menu, animasi, dan UI pixel-art
-├── scenes/    # Scene Godot (main, area_duduk, dapur, popup upgrade)
-├── scripts/   # Simulasi game_state, kontrol main, tema UI, dan popup
+├── assets/    # Sprite karakter, peralatan, menu, animasi, audio, shader, dan UI pixel-art
+├── scenes/    # Scene Godot (loading_screen, main, area_duduk, dapur, popup upgrade)
+├── scripts/   # Simulasi game_state, kontrol main, audio_manager, save_manager, tema UI, dan popup
 ├── tests/     # Skrip verifikasi otomatis (headless)
 └── icon.png   # Ikon aplikasi game
 ```

@@ -151,7 +151,43 @@ func _check() -> void:
 	sfx_slider.value = 100.0
 	check(is_equal_approx(audio.bgm_player.volume_db, audio.MUTE_DB), "Music at 0% mutes BGM to -80 dB")
 	check(is_equal_approx(audio.dining_amb_player.volume_db, audio.MUTE_DB), "Ambience at 0% mutes dining ambience to -80 dB")
+	check(not audio.dining_amb_player.playing, "Muted dining ambience stops playing")
 	check(is_equal_approx(audio.sfx_volume, 1.0), "SFX volume restored to 100%")
+
+	# 7. Muted ambience must stay silent when switching views or brewing coffee
+	state.day_paused = false
+	state.menu_levels["americano"] = 1
+	state.customers.clear()
+	state.seat_owners.fill(0)
+	state.active_order_id = -1
+	check(state.spawn_customer(), "Spawn customer for muted ambience check")
+	tick_until_phase(0, "coffee", 5.0)
+	game._on_dapur_pressed()
+	check(not audio.amb_player.playing and is_equal_approx(audio.amb_player.volume_db, audio.MUTE_DB), "Muted kitchen ambience does not play or leak above -80 dB")
+	game._on_area_duduk_pressed()
+	check(not audio.dining_amb_player.playing and is_equal_approx(audio.dining_amb_player.volume_db, audio.MUTE_DB), "Muted dining ambience does not play or leak on view switch")
+	amb_slider.value = 100.0
+	check(audio.dining_amb_player.playing, "Restoring ambience slider to 100% resumes dining ambience")
+
+	# 8. Scroll-wheel / value_changed without drag_ended persists when Settings closes
+	var temp_cfg := "user://test_audio_settings.cfg"
+	if FileAccess.file_exists(temp_cfg):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_cfg))
+	audio.settings_path = temp_cfg
+	audio.persistence_enabled = true
+	game.get_node("HUD/SettingsButton").pressed.emit()
+	music_slider.value = 35.0
+	sfx_slider.value = 60.0
+	amb_slider.value = 45.0
+	game.get_node("HUD/SettingsOverlay/SettingsPanel/Tutup").pressed.emit()
+	check(FileAccess.file_exists(temp_cfg), "Closing Settings saves slider value_changed edits even without drag_ended")
+	audio.music_volume = 1.0
+	audio.sfx_volume = 1.0
+	audio.ambience_volume = 1.0
+	audio.load_settings()
+	check(is_equal_approx(audio.music_volume, 0.35) and is_equal_approx(audio.sfx_volume, 0.60) and is_equal_approx(audio.ambience_volume, 0.45), "Reloaded audio settings match saved slider values")
+	if FileAccess.file_exists(temp_cfg):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_cfg))
 
 	music_slider.value = 100.0
 	amb_slider.value = 100.0
@@ -160,5 +196,7 @@ func _check() -> void:
 	check(not audio.is_dining_ambience_active(), "Dining ambience pauses when day_paused is true")
 
 	if not failed:
-		print("PASS: all 7 WAV streams, loop modes, BGM, dining ambience, kitchen coffee ambience, cashier SFX, coin tip SFX, UI click SFX, tap SFX, upgrade SFX, settings sliders")
+		print("PASS: all 7 WAV streams, loop modes, BGM, dining ambience, kitchen coffee ambience, cashier SFX, coin tip SFX, UI click SFX, tap SFX, upgrade SFX, settings sliders, mute leak fix, settings persist on close")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

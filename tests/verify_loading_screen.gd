@@ -64,4 +64,9 @@ func _check() -> void:
 
 	if not failed:
 		print("PASS: 2-pass Gaussian blur cafe background, centered logo, loading bar progression, threaded load of main.tscn")
+	if is_instance_valid(screen):
+		if screen._logo_tween:
+			screen._logo_tween.kill()
+		screen._loaded_scene = null
+		screen.free()
 	quit(1 if failed else 0)

@@ -71,4 +71,6 @@ func _check() -> void:
 	check(state.next_id == 14 and state.reserved_count() == 12, "Automatic arrivals resume at the next interval when a seat is available")
 	if not failed:
 		print("PASS: quick first arrival, random 8–11 second arrivals, shared views, coffee and tips, reset, full tables, resume")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

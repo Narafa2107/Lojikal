@@ -8,6 +8,7 @@ signal menus_changed()
 signal facilities_changed()
 signal brew_tapped(progress: float)
 signal order_paid(menu_id: String, amount: int)
+signal tip_dropped(slot: int, amount: int)
 signal tip_claimed(slot: int, amount: int)
 signal upgrade_purchased(kind: String)
 signal day_closing_started(day: int)
@@ -19,7 +20,6 @@ signal day_started(day: int)
 @export var first_arrival_seconds: float = 2.5
 @export var arrival_seconds: float = 2.8
 @export var approach_seconds: float = 0.7
-@export var coffee_seconds: float = 3.0
 @export var seat_walk_seconds: float = 3.5
 @export var drinking_seconds: float = 8.0
 @export var patience_seconds: float = 18.0
@@ -123,6 +123,7 @@ var day_elapsed: float = 0.0
 var day_closing: bool = false
 var day_paused: bool = false
 var day_stats: Dictionary = {}
+var unpaid_operating_cost: int = 0
 
 
 func _init() -> void:
@@ -590,6 +591,7 @@ func advance(delta: float) -> void:
 							pending_tips[slot] = []
 						pending_tips[slot].append(tip)
 						tips_changed.emit(slot)
+						tip_dropped.emit(slot, tip)
 			"leaving", "leaving_angry":
 				var leave_duration := seat_walk_seconds if customer.phase == "leaving" else arrival_seconds
 				customer.progress = minf(1.0, customer.progress + delta / leave_duration)
@@ -641,12 +643,16 @@ func advance(delta: float) -> void:
 				day_closing_started.emit(day_number)
 		if day_closing and customers.is_empty():
 			var gross := int(day_stats.order_income) + int(day_stats.tip_income)
-			var op_cost := mini(coins, roundi(float(gross) * operating_cost_rate))
-			coins -= op_cost
-			if op_cost > 0:
+			var full_op_cost := roundi(float(gross) * operating_cost_rate)
+			var total_due := full_op_cost + unpaid_operating_cost
+			var paid_now := mini(coins, total_due)
+			unpaid_operating_cost = total_due - paid_now
+			coins -= paid_now
+			if paid_now > 0:
 				coins_spent.emit(coins)
-			day_stats.operating_cost = op_cost
-			day_stats.net_income = gross - op_cost
+			day_stats.operating_cost = full_op_cost
+			day_stats.net_income = gross - full_op_cost
+			day_stats["unpaid_operating_cost"] = unpaid_operating_cost
 			day_paused = true
 			day_ended.emit(day_number, day_stats.duplicate())
 
@@ -665,23 +671,6 @@ func day_progress() -> float:
 	if is_inf(day_duration_seconds) or day_duration_seconds <= 0.0:
 		return 0.0
 	return clampf(day_elapsed / day_duration_seconds, 0.0, 1.0)
-
-
-func day_clock_text() -> String:
-	if day_closing:
-		return "Hari %d  |  21:00 (Tutup)" % day_number
-	var p := day_progress()
-	var total_minutes := roundi(8.0 * 60.0 + p * 13.0 * 60.0)
-	var hour := int(floor(float(total_minutes) / 60.0))
-	var minute := int(floor(float(total_minutes % 60) / 10.0)) * 10
-	var period := "Pagi"
-	if p >= 0.72:
-		period = "Malam"
-	elif p >= 0.45:
-		period = "Sore"
-	elif p >= 0.25:
-		period = "Siang"
-	return "Hari %d  |  %02d:%02d (%s)" % [day_number, hour, minute, period]
 
 
 func customer_by_id(id: int) -> Dictionary:
@@ -723,6 +712,10 @@ func claim_tip(slot: int) -> int:
 
 
 func _credit(amount: int) -> void:
+	if unpaid_operating_cost > 0 and amount > 0:
+		var settled := mini(amount, unpaid_operating_cost)
+		unpaid_operating_cost -= settled
+		amount -= settled
 	coins += amount
 	coins_earned.emit(coins)
 
@@ -750,6 +743,7 @@ func reset() -> void:
 	day_elapsed = 0.0
 	day_closing = false
 	day_paused = false
+	unpaid_operating_cost = 0
 	_reset_day_stats()
 	_reset_menus()
 	menus_changed.emit()
@@ -757,6 +751,15 @@ func reset() -> void:
 
 
 func to_save_dict() -> Dictionary:
+	var serialized_tips: Dictionary = {}
+	for slot_key in pending_tips.keys():
+		var amounts: Array = pending_tips[slot_key]
+		if not amounts.is_empty():
+			serialized_tips[str(slot_key)] = amounts.duplicate()
+	var saved_unpaid_op := unpaid_operating_cost
+	if not day_paused:
+		var day_gross := int(day_stats.get("order_income", 0)) + int(day_stats.get("tip_income", 0))
+		saved_unpaid_op += roundi(float(day_gross) * operating_cost_rate)
 	return {
 		"version": 1,
 		"coins": coins,
@@ -769,6 +772,8 @@ func to_save_dict() -> Dictionary:
 		"comfort_level": comfort_level,
 		"staff_level": staff_level,
 		"menu_levels": menu_levels.duplicate(),
+		"pending_tips": serialized_tips,
+		"unpaid_operating_cost": saved_unpaid_op,
 	}
 
 
@@ -785,6 +790,7 @@ func load_save_dict(data: Dictionary) -> bool:
 	promo_level = clampi(int(data.get("promo_level", 1)), 1, MAX_PROMO_LEVEL)
 	comfort_level = clampi(int(data.get("comfort_level", 1)), 1, MAX_COMFORT_LEVEL)
 	staff_level = clampi(int(data.get("staff_level", 0)), 0, MAX_STAFF_LEVEL)
+	unpaid_operating_cost = maxi(0, int(data.get("unpaid_operating_cost", 0)))
 
 	var promo := promo_def()
 	arrival_interval_min = float(promo.min_sec)
@@ -800,6 +806,24 @@ func load_save_dict(data: Dictionary) -> bool:
 				menu_levels[menu_id] = clampi(int(saved_menus[menu_id]), 0, MAX_MENU_LEVEL)
 	menu_levels[STARTING_MENU_ID] = maxi(1, menu_level(STARTING_MENU_ID))
 
+	var saved_tips: Variant = data.get("pending_tips", {})
+	if saved_tips is Dictionary:
+		for slot_str in saved_tips.keys():
+			var slot := int(slot_str)
+			if slot < 0 or slot >= CAPACITY:
+				continue
+			var raw_list: Variant = saved_tips[slot_str]
+			if raw_list is Array:
+				var cleaned: Array = []
+				for raw_amt in raw_list:
+					var amt := int(raw_amt)
+					if amt > 0:
+						cleaned.append(amt)
+				if not cleaned.is_empty():
+					pending_tips[slot] = cleaned
+
 	menus_changed.emit()
 	facilities_changed.emit()
+	for slot in range(CAPACITY):
+		tips_changed.emit(slot)
 	return true

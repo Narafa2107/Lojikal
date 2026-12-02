@@ -77,6 +77,7 @@ func _init_styles() -> void:
 
 func _style_tab(tab: Button, icon_tex: Texture2D) -> void:
 	tab.icon = icon_tex
+	tab.add_theme_color_override("font_hover_pressed_color", Color(0.22, 0.118, 0.071, 1))
 	tab.add_theme_stylebox_override("normal", UIThemeScript.make_cream_button(false, false))
 	tab.add_theme_stylebox_override("hover", UIThemeScript.make_cream_button(true, false))
 	tab.add_theme_stylebox_override("pressed", UIThemeScript.make_caramel_button(false, true))
@@ -133,9 +134,9 @@ func _make_small_coin_icon() -> ImageTexture:
 		copy.decompress()
 	if copy.get_format() != Image.FORMAT_RGBA8:
 		copy.convert(Image.FORMAT_RGBA8)
-	var scale := minf(18.0 / float(copy.get_width()), 18.0 / float(copy.get_height()))
-	var tw := maxi(1, roundi(float(copy.get_width()) * scale))
-	var th := maxi(1, roundi(float(copy.get_height()) * scale))
+	var scale_factor := minf(18.0 / float(copy.get_width()), 18.0 / float(copy.get_height()))
+	var tw := maxi(1, roundi(float(copy.get_width()) * scale_factor))
+	var th := maxi(1, roundi(float(copy.get_height()) * scale_factor))
 	copy.resize(tw, th, Image.INTERPOLATE_BILINEAR)
 	var canvas := Image.create(18, 18, false, Image.FORMAT_RGBA8)
 	var ox := int(floor(float(18 - tw) / 2.0))
@@ -182,21 +183,25 @@ func _create_row_entry(row_name: String, icon_tex: Texture2D, callback: Callable
 
 	var name_label := Label.new()
 	name_label.name = "Nama"
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.add_theme_color_override("font_color", Color("#381E12"))
 	name_label.add_theme_font_size_override("font_size", 16)
 	info.add_child(name_label)
 
 	var price_label := Label.new()
 	price_label.name = "Harga"
+	price_label.clip_text = true
+	price_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	price_label.add_theme_color_override("font_color", Color("#754B2E"))
-	price_label.add_theme_font_size_override("font_size", 13)
+	price_label.add_theme_font_size_override("font_size", 12)
 	info.add_child(price_label)
 
 	row.add_child(info)
 
 	var level_label := Label.new()
 	level_label.name = "Level"
-	level_label.custom_minimum_size = Vector2(72, 0)
+	level_label.custom_minimum_size = Vector2(60, 0)
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	level_label.add_theme_color_override("font_color", Color("#663E24"))
 	level_label.add_theme_font_size_override("font_size", 13)
@@ -346,7 +351,7 @@ func refresh() -> void:
 			if not req_met and not req_text.is_empty():
 				entry.price_label.text = "%s • %d • %.1fs" % [req_text, int(def.base_price), brew_sec]
 				entry.level_label.text = "Kunci"
-				_style_action_button(entry.button, "disabled", "Lv.2", UIThemeScript.icon_lock())
+				_style_action_button(entry.button, "disabled", "Lv.%d" % int(def.get("req_level", 2)), UIThemeScript.icon_lock())
 			else:
 				entry.price_label.text = "Dasar %d • %.1fs" % [int(def.base_price), brew_sec]
 				entry.level_label.text = "Kunci"
