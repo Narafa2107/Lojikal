@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c4dhc4fghwwk4" path="res://scenes/area_duduk.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://b0b0nf6fcrmx" path="res://scenes/dapur.tscn" id="3"]
 [ext_resource type="Script" path="res://scripts/game_state.gd" id="SimulationScript"]
+[ext_resource type="Script" path="res://scripts/audio_manager.gd" id="AudioManagerScript"]
 [ext_resource type="PackedScene" path="res://scenes/coin_counter.tscn" id="CoinCounter"]
 [ext_resource type="PackedScene" path="res://scenes/menu_upgrade_popup.tscn" id="MenuUpgradePopup"]
 
@@ -67,6 +68,9 @@ visible = false
 
 [node name="Simulation" type="Node" parent="."]
 script = ExtResource("SimulationScript")
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("AudioManagerScript")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=383065807]
 
@@ -219,7 +223,7 @@ offset_top = 12.0
 offset_right = 1088.0
 offset_bottom = 54.0
 
-[node name="Ulangi" type="Button" parent="HUD"]
+[node name="SettingsButton" type="Button" parent="HUD"]
 texture_filter = 1
 offset_left = 1096.0
 offset_top = 12.0
@@ -227,7 +231,7 @@ offset_right = 1140.0
 offset_bottom = 54.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "Ulangi sesi"
+tooltip_text = "Pengaturan"
 icon_alignment = 1
 expand_icon = true
 
@@ -291,6 +295,192 @@ offset_left = 246.0
 offset_top = 119.0
 offset_right = 906.0
 offset_bottom = 529.0
+
+[node name="SettingsOverlay" type="ColorRect" parent="HUD"]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.08, 0.05, 0.03, 0.45)
+
+[node name="SettingsPanel" type="Control" parent="HUD/SettingsOverlay"]
+texture_filter = 1
+offset_left = 356.0
+offset_top = 133.0
+offset_right = 796.0
+offset_bottom = 515.0
+
+[node name="Panel" type="Panel" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_right = 440.0
+offset_bottom = 382.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrame")
+
+[node name="HeaderIconBox" type="Panel" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 62.0
+offset_bottom = 58.0
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="HUD/SettingsOverlay/SettingsPanel/HeaderIconBox"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 34.0
+offset_bottom = 34.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Subjudul" type="Label" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 18.0
+offset_right = 370.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.54, 0.4, 0.28, 1)
+theme_override_font_sizes/font_size = 12
+text = "LOJIKAL CAFE"
+
+[node name="Judul" type="Label" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 34.0
+offset_right = 370.0
+offset_bottom = 62.0
+theme_override_colors/font_color = Color(0.22, 0.12, 0.07, 1)
+theme_override_font_sizes/font_size = 20
+text = "Pengaturan Audio"
+
+[node name="Tutup" type="Button" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 18.0
+offset_right = 418.0
+offset_bottom = 56.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.98, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "×"
+
+[node name="Card" type="Panel" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 74.0
+offset_right = 418.0
+offset_bottom = 294.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 92.0
+offset_right = 402.0
+offset_bottom = 280.0
+theme_override_constants/separation = 16
+
+[node name="MusicRow" type="VBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 15
+text = "Musik"
+
+[node name="Value" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.459, 0.294, 0.18, 1)
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicSlider" type="HSlider" parent="HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+value = 100.0
+
+[node name="SfxRow" type="VBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 15
+text = "SFX"
+
+[node name="Value" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.459, 0.294, 0.18, 1)
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 2
+
+[node name="SfxSlider" type="HSlider" parent="HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+value = 100.0
+
+[node name="AmbienceRow" type="VBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ambience"
+
+[node name="Value" type="Label" parent="HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.459, 0.294, 0.18, 1)
+theme_override_font_sizes/font_size = 14
+text = "100%"
+horizontal_alignment = 2
+
+[node name="AmbienceSlider" type="HSlider" parent="HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+value = 100.0
+
+[node name="ResetProgressButton" type="Button" parent="HUD/SettingsOverlay/SettingsPanel"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 310.0
+offset_right = 418.0
+offset_bottom = 358.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.973, 0.906, 1)
+theme_override_colors/font_hover_color = Color(1, 0.973, 0.906, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.973, 0.906, 1)
+theme_override_font_sizes/font_size = 15
+text = "Reset Progress"
 
 [node name="DaySummaryOverlay" type="ColorRect" parent="HUD"]
 visible = false
@@ -382,6 +572,6 @@ text = "Mulai Hari ke-2 →"
 
 [connection signal="pressed" from="HUD/Navigasi/Dapur" to="." method="_on_dapur_pressed"]
 [connection signal="pressed" from="HUD/Navigasi/AreaDuduk" to="." method="_on_area_duduk_pressed"]
-[connection signal="pressed" from="HUD/Ulangi" to="." method="_on_ulangi_pressed"]
+[connection signal="pressed" from="HUD/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="HUD/MenuButton" to="." method="_on_menu_button_pressed"]
 [connection signal="pressed" from="HUD/DaySummaryOverlay/DaySummaryPanel/LanjutButton" to="." method="_on_next_day_pressed"]

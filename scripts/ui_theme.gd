@@ -100,12 +100,59 @@ static func make_disabled_button() -> StyleBoxFlat:
 	return _make_box(Color("#DDD0B8"), Color("#9E8B70"), Color("#87735A"), 2, 2, 4, 8, 4)
 
 
+static func make_danger_button(hovered: bool = false, pressed: bool = false) -> StyleBoxFlat:
+	var bg := Color("#DB6148") if hovered else Color("#C85038")
+	if pressed:
+		bg = Color("#A63C28")
+	var bottom_w := 2 if pressed else 4
+	return _make_box(bg, Color("#452414"), Color("#2E170B"), bottom_w, 2, 4, 10, 6)
+
+
 static func make_progress_bg() -> StyleBoxFlat:
 	return _make_box(Color("#2B180F"), Color("#5A3B28"), Color("#140B07"), 2, 2, 3, 0, 0)
 
 
 static func make_progress_fill() -> StyleBoxFlat:
 	return _make_box(Color("#E8A338"), Color("#FFD449"), Color("#A66718"), 1, 1, 2, 0, 0)
+
+
+static func icon_slider_knob(highlighted: bool = false) -> ImageTexture:
+	var key := "slider_knob_hi" if highlighted else "slider_knob"
+	var fill := "Y" if highlighted else "C"
+	var hi := "L" if highlighted else "W"
+	var edge := "A" if highlighted else "C"
+	return _make_pixel_icon(key, [
+		"................",
+		"....OOOOOOOO....",
+		"...O" + hi + hi + hi + hi + hi + hi + hi + hi + "O...",
+		"..O" + hi + hi + fill + fill + fill + fill + fill + fill + hi + "O..",
+		".O" + hi + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + fill + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + fill + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + fill + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + fill + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + fill + fill + fill + fill + fill + fill + fill + fill + fill + edge + "O.",
+		".O" + edge + edge + edge + edge + edge + edge + edge + edge + edge + edge + "O.",
+		"..O" + edge + edge + edge + edge + edge + edge + edge + edge + "O..",
+		"...OOOOOOOOOO...",
+		"................",
+		"................",
+		"................",
+	])
+
+
+static func style_audio_slider(slider: HSlider) -> void:
+	var track := make_progress_bg()
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+	var fill := make_progress_fill()
+	fill.content_margin_top = 4
+	fill.content_margin_bottom = 4
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
+	slider.add_theme_icon_override("grabber", icon_slider_knob(false))
+	slider.add_theme_icon_override("grabber_highlight", icon_slider_knob(true))
 
 
 static func _make_pixel_icon(key: String, rows: Array[String]) -> ImageTexture:
