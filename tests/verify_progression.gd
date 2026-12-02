@@ -234,6 +234,44 @@ func _check() -> void:
 	state._credit(5000)
 	check(state.upgrade_staff() and state.upgrade_staff() and not state.upgrade_staff(), "Staff upgrades up to Lv. 3 max")
 
+	# 9. SettingsOverlay freezes simulation without shifting day_number
+	game._on_ulangi_pressed()
+	state.arrival_countdown = 2.0
+	state.day_duration_seconds = 30.0
+	check(state.spawn_customer(), "Spawn customer before opening SettingsOverlay")
+	tick(3.5) # customer reaches queue
+	var day_before_settings: float = state.day_elapsed
+	var countdown_before_settings: float = state.arrival_countdown
+	var patience_before_settings: float = state.customers[0].patience
+	game.get_node("HUD/SettingsButton").pressed.emit()
+	check(game.get_node("HUD/SettingsOverlay").visible, "SettingsOverlay opens")
+	tick(5.0)
+	check(is_equal_approx(state.day_elapsed, day_before_settings), "SettingsOverlay freezes day_elapsed")
+	check(is_equal_approx(state.arrival_countdown, countdown_before_settings), "SettingsOverlay freezes arrival_countdown")
+	check(is_equal_approx(state.customers[0].patience, patience_before_settings), "SettingsOverlay freezes customer patience")
+	check(int(state.to_save_dict().get("day_number", 0)) == 1, "SettingsOverlay pause does not advance saved day_number")
+	game.get_node("HUD/SettingsOverlay/SettingsPanel/Tutup").pressed.emit()
+	tick(1.0)
+	check(state.day_elapsed > day_before_settings, "Closing SettingsOverlay resumes simulation")
+
+	# 10. Operating cost exploit fix: spending all coins before closing carries unpaid debt to next earnings
+	game._on_ulangi_pressed()
+	state.arrival_countdown = INF
+	state.day_duration_seconds = 15.0
+	state.coffee_maker_level = 5
+	state.drinking_seconds = 1.0
+	check(state.spawn_customer(), "Spawn customer for operating debt test")
+	tick(10.0) # order finishes and pays 20
+	check(state.coins == 20, "Earned 20 coins from order")
+	state.coins = 0 # simulate spending all coins before closing
+	tick(6.0)
+	check(state.day_paused and state.coins == 0, "Day ends cleanly with 0 coins when broke")
+	check(state.day_stats.operating_cost == 3 and state.unpaid_operating_cost == 3, "Unpaid 15% operating cost (3) recorded as debt")
+	state._credit(10)
+	check(state.unpaid_operating_cost == 0 and state.coins == 7, "Next income settles unpaid operating cost first (10 - 3 = 7)")
+
 	if not failed:
-		print("PASS: initial bottleneck, tap-to-brew, coffee maker 1-5, table expansion 1-3, soft gating, patience & 3 moods, soft closing, pct tips, promo, comfort, staff")
+		print("PASS: initial bottleneck, tap-to-brew, coffee maker 1-5, table expansion 1-3, soft gating, patience & 3 moods, soft closing, pct tips, promo, comfort, staff, settings pause, operating debt")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

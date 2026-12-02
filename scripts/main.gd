@@ -35,6 +35,7 @@ var _brew_tween: Tween
 var save_path: String = SaveManagerScript.DEFAULT_SAVE_PATH
 var persistence_enabled: bool = true
 var _reset_armed: bool = false
+var _audio_settings_dirty: bool = false
 
 
 func _ready() -> void:
@@ -83,6 +84,7 @@ func _ready() -> void:
 	simulation.facilities_changed.connect(_sync_facilities)
 	simulation.brew_tapped.connect(_on_brew_tapped)
 	simulation.order_paid.connect(_on_order_paid)
+	simulation.tip_dropped.connect(func(_slot: int, _amount: int): _save_progress())
 	simulation.tip_claimed.connect(_on_tip_claimed)
 	simulation.upgrade_purchased.connect(_on_upgrade_purchased)
 	simulation.day_ended.connect(_on_day_ended)
@@ -99,9 +101,9 @@ func _ready() -> void:
 	rows.get_node("MusicRow/MusicSlider").value_changed.connect(_on_music_slider_changed)
 	rows.get_node("SfxRow/SfxSlider").value_changed.connect(_on_sfx_slider_changed)
 	rows.get_node("AmbienceRow/AmbienceSlider").value_changed.connect(_on_ambience_slider_changed)
-	rows.get_node("MusicRow/MusicSlider").drag_ended.connect(func(_changed: bool): audio_manager.save_settings())
+	rows.get_node("MusicRow/MusicSlider").drag_ended.connect(func(_changed: bool): _flush_audio_settings())
 	rows.get_node("SfxRow/SfxSlider").drag_ended.connect(_on_sfx_slider_drag_ended)
-	rows.get_node("AmbienceRow/AmbienceSlider").drag_ended.connect(func(_changed: bool): audio_manager.save_settings())
+	rows.get_node("AmbienceRow/AmbienceSlider").drag_ended.connect(func(_changed: bool): _flush_audio_settings())
 	_sync_settings_sliders()
 	$Dapur/Landscape/MenuDepanBoothLandscape/MenuBoardButton.pressed.connect(_open_menu_popup)
 	_connect_ui_button_sounds()
@@ -118,6 +120,7 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_flush_audio_settings()
 		_save_progress()
 
 
@@ -315,6 +318,11 @@ func _setup_hud_theme() -> void:
 
 func _style_nav_button(btn: Button, icon_tex: Texture2D) -> void:
 	btn.icon = icon_tex
+	var nav_font := Color(0.23, 0.14, 0.08, 1)
+	btn.add_theme_color_override("font_color", nav_font)
+	btn.add_theme_color_override("font_hover_color", nav_font)
+	btn.add_theme_color_override("font_pressed_color", nav_font)
+	btn.add_theme_color_override("font_hover_pressed_color", nav_font)
 	btn.add_theme_stylebox_override("normal", UIThemeScript.make_cream_button(false, false))
 	btn.add_theme_stylebox_override("hover", UIThemeScript.make_cream_button(true, false))
 	btn.add_theme_stylebox_override("pressed", UIThemeScript.make_caramel_button(false, true))
@@ -354,7 +362,29 @@ func _setup_lamp_glows() -> void:
 		_lamp_glows.append(glow)
 
 
+func _is_settings_paused() -> bool:
+	return $HUD/SettingsOverlay.visible
+
+
+func _set_world_animations_paused(paused: bool) -> void:
+	for view in views:
+		if is_instance_valid(view.barista):
+			if paused:
+				view.barista.pause()
+			else:
+				view.barista.play()
+		for actor in view.actors.values():
+			if is_instance_valid(actor):
+				if paused:
+					actor.pause()
+				else:
+					actor.play()
+
+
 func _process(delta: float) -> void:
+	if _is_settings_paused():
+		_update_kitchen_ambience()
+		return
 	simulation.advance(delta)
 	_update_lighting()
 	_update_views(delta)
@@ -467,6 +497,8 @@ func _remove_customer(id: int) -> void:
 
 func _sync_tip(slot: int) -> void:
 	if not simulation.pending_tips.has(slot):
+		if not tip_buttons.has(slot):
+			return
 		var collected := tip_buttons[slot]
 		tip_buttons.erase(slot)
 		collected.hide()
@@ -476,13 +508,20 @@ func _sync_tip(slot: int) -> void:
 		return
 	var marker = views[0].markers.get_node("Meja%dKursi%d" % [int(floor(float(slot) / 4.0)) + 1, slot % 4 + 1])
 	var button: TextureButton = TIP_COIN.instantiate()
+	var is_back_row := (slot % GameStateScript.SEATS_PER_TABLE) < 2
+	if is_back_row:
+		button.offset_top = -44.0
+		button.offset_bottom = 0.0
+	else:
+		button.offset_top = -78.0
+		button.offset_bottom = -34.0
 	marker.add_child(button)
 	tip_buttons[slot] = button
 	button.pressed.connect(simulation.claim_tip.bind(slot))
 	button.show()
 	var bob := button.create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	bob.tween_property(button.get_node("Coin"), "position:y", 24.0, 0.45)
-	bob.tween_property(button.get_node("Coin"), "position:y", 33.0, 0.45)
+	bob.tween_property(button.get_node("Coin"), "position:y", 18.0, 0.45)
+	bob.tween_property(button.get_node("Coin"), "position:y", 25.0, 0.45)
 
 
 func _update_views(delta: float) -> void:
@@ -790,22 +829,17 @@ func _on_day_ended(day: int, stats: Dictionary) -> void:
 	_close_settings_popup()
 	var panel := $HUD/DaySummaryOverlay/DaySummaryPanel
 	panel.get_node("Judul").text = "Ringkasan Hari %d" % day
-	panel.get_node("Rincian").text = (
-		"Terlayani           : %d\n"
-		+ "Pergi (kesal)       : %d\n"
-		+ "Pesanan             : +%d\n"
-		+ "Tip                 : +%d\n"
-		+ "Operasional         : -%d\n"
-		+ "----------------------------\n"
-		+ "Laba bersih         : %d"
-	) % [
-		int(stats.served),
-		int(stats.lost),
-		int(stats.order_income),
-		int(stats.tip_income),
-		int(stats.operating_cost),
-		int(stats.net_income),
-	]
+	var list := panel.get_node("RincianList")
+	list.get_node("TerlayaniRow/Value").text = "%d" % int(stats.served)
+	list.get_node("LostRow/Value").text = "%d" % int(stats.lost)
+	list.get_node("OrderRow/Value").text = "+%d" % int(stats.order_income)
+	list.get_node("TipRow/Value").text = "+%d" % int(stats.tip_income)
+	var unpaid_op := int(stats.get("unpaid_operating_cost", 0))
+	if unpaid_op > 0:
+		list.get_node("OpCostRow/Value").text = "-%d (utang %d)" % [int(stats.operating_cost), unpaid_op]
+	else:
+		list.get_node("OpCostRow/Value").text = "-%d" % int(stats.operating_cost)
+	list.get_node("NetRow/Value").text = "%d" % int(stats.net_income)
 	panel.get_node("LanjutButton").text = "Hari ke-%d →" % (day + 1)
 	$HUD/DaySummaryOverlay.show()
 	_update_kitchen_ambience()
@@ -843,11 +877,16 @@ func _open_settings_popup() -> void:
 	_disarm_reset_button()
 	_sync_settings_sliders()
 	$HUD/SettingsOverlay.show()
+	_set_world_animations_paused(true)
 
 
 func _close_settings_popup() -> void:
+	var was_open: bool = $HUD/SettingsOverlay.visible
 	_disarm_reset_button()
 	$HUD/SettingsOverlay.hide()
+	_flush_audio_settings()
+	if was_open:
+		_set_world_animations_paused(false)
 
 
 func _disarm_reset_button() -> void:
@@ -898,24 +937,33 @@ func _sync_settings_sliders() -> void:
 	rows.get_node("AmbienceRow/Header/Value").text = "%d%%" % amb_pct
 
 
+func _flush_audio_settings() -> void:
+	if _audio_settings_dirty:
+		_audio_settings_dirty = false
+		audio_manager.save_settings()
+
+
 func _on_music_slider_changed(val: float) -> void:
 	audio_manager.set_music_volume(val / 100.0)
+	_audio_settings_dirty = true
 	$HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow/Header/Value.text = "%d%%" % roundi(val)
 
 
 func _on_sfx_slider_changed(val: float) -> void:
 	audio_manager.set_sfx_volume(val / 100.0)
+	_audio_settings_dirty = true
 	$HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow/Header/Value.text = "%d%%" % roundi(val)
 
 
 func _on_sfx_slider_drag_ended(_changed: bool) -> void:
-	audio_manager.save_settings()
+	_flush_audio_settings()
 	if audio_manager.sfx_volume > 0.001:
 		audio_manager.play_ui_click()
 
 
 func _on_ambience_slider_changed(val: float) -> void:
 	audio_manager.set_ambience_volume(val / 100.0)
+	_audio_settings_dirty = true
 	$HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow/Header/Value.text = "%d%%" % roundi(val)
 
 

@@ -170,4 +170,6 @@ func _check() -> void:
 	check(state.customers.size() == 1 and state.customers[0].id == 1, "New session works after reset")
 	if not failed:
 		print("PASS: customer lifecycle, touch deduplication, parallel states, shared views, FIFO service, capacity, unique seats, 5-second drinks, seat reuse, coffee payments, unclaimed tips, individual claims, reset")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

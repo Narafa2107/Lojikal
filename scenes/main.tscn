@@ -79,7 +79,7 @@ visible = false
 texture_filter = 1
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 280.0
+offset_right = 328.0
 offset_bottom = 68.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("EspressoPill")
@@ -107,19 +107,21 @@ visible = false
 texture_filter = 1
 offset_left = 68.0
 offset_top = 18.0
-offset_right = 272.0
+offset_right = 320.0
 offset_bottom = 40.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.957, 0.855, 1)
 theme_override_font_sizes/font_size = 15
 text = "Barista siap"
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Kopi" type="ProgressBar" parent="HUD"]
 visible = false
 texture_filter = 1
 offset_left = 68.0
 offset_top = 44.0
-offset_right = 268.0
+offset_right = 316.0
 offset_bottom = 58.0
 mouse_filter = 2
 show_percentage = false
@@ -127,9 +129,9 @@ show_percentage = false
 [node name="TapHint" type="PanelContainer" parent="HUD"]
 visible = false
 texture_filter = 1
-offset_left = 288.0
+offset_left = 336.0
 offset_top = 20.0
-offset_right = 376.0
+offset_right = 424.0
 offset_bottom = 58.0
 mouse_filter = 2
 
@@ -155,9 +157,9 @@ text = "Tap!"
 
 [node name="SeatPill" type="Panel" parent="HUD"]
 texture_filter = 1
-offset_left = 656.0
+offset_left = 622.0
 offset_top = 12.0
-offset_right = 748.0
+offset_right = 724.0
 offset_bottom = 54.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("EspressoPill")
@@ -176,7 +178,7 @@ stretch_mode = 5
 layout_mode = 0
 offset_left = 34.0
 offset_top = 6.0
-offset_right = 84.0
+offset_right = 94.0
 offset_bottom = 36.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.953, 0.82, 1)
@@ -187,7 +189,7 @@ vertical_alignment = 1
 
 [node name="ClockPill" type="Panel" parent="HUD"]
 texture_filter = 1
-offset_left = 756.0
+offset_left = 732.0
 offset_top = 12.0
 offset_right = 934.0
 offset_bottom = 54.0
@@ -206,7 +208,7 @@ stretch_mode = 5
 
 [node name="Status" type="Label" parent="HUD"]
 texture_filter = 1
-offset_left = 790.0
+offset_left = 766.0
 offset_top = 16.0
 offset_right = 926.0
 offset_bottom = 50.0
@@ -249,7 +251,9 @@ layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.23, 0.14, 0.08, 1)
 theme_override_colors/font_pressed_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.23, 0.14, 0.08, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("TabNormal")
 theme_override_styles/pressed = SubResource("TabSelected")
@@ -263,7 +267,9 @@ layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.23, 0.14, 0.08, 1)
 theme_override_colors/font_pressed_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.23, 0.14, 0.08, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("TabNormal")
 theme_override_styles/pressed = SubResource("TabSelected")
@@ -279,6 +285,9 @@ offset_bottom = 628.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.23, 0.14, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.23, 0.14, 0.08, 1)
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("TabNormal")
 theme_override_styles/pressed = SubResource("TabSelected")
@@ -548,15 +557,120 @@ offset_right = 438.0
 offset_bottom = 282.0
 mouse_filter = 2
 
-[node name="Rincian" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel"]
+[node name="RincianList" type="VBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 84.0
-offset_right = 424.0
+offset_left = 38.0
+offset_top = 86.0
+offset_right = 422.0
 offset_bottom = 270.0
+theme_override_constants/separation = 7
+
+[node name="TerlayaniRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/TerlayaniRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "Terlayani"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/TerlayaniRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 2
+
+[node name="LostRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/LostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "Pergi (kesal)"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/LostRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "0"
+horizontal_alignment = 2
+
+[node name="OrderRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/OrderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "Pesanan"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/OrderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "+0"
+horizontal_alignment = 2
+
+[node name="TipRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/TipRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "Tip"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/TipRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "+0"
+horizontal_alignment = 2
+
+[node name="OpCostRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/OpCostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "Operasional"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/OpCostRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.14, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "-0"
+horizontal_alignment = 2
+
+[node name="Divider" type="ColorRect" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.54, 0.4, 0.28, 0.55)
+
+[node name="NetRow" type="HBoxContainer" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/NetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.12, 0.07, 1)
 theme_override_font_sizes/font_size = 16
-text = "Pelanggan terlayani : 0"
+text = "Laba bersih"
+
+[node name="Value" type="Label" parent="HUD/DaySummaryOverlay/DaySummaryPanel/RincianList/NetRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.12, 0.07, 1)
+theme_override_font_sizes/font_size = 16
+text = "0"
+horizontal_alignment = 2
 
 [node name="LanjutButton" type="Button" parent="HUD/DaySummaryOverlay/DaySummaryPanel"]
 layout_mode = 0
@@ -567,6 +681,8 @@ offset_bottom = 340.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_hover_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.98, 0.92, 1)
 theme_override_font_sizes/font_size = 16
 text = "Mulai Hari ke-2 →"
 

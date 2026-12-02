@@ -41,6 +41,9 @@ func _check() -> void:
 	check(s1.upgrade_comfort() and s1.upgrade_comfort() and s1.upgrade_comfort(), "Upgrade Comfort to Lv. 4")
 	check(s1.upgrade_staff() and s1.upgrade_staff(), "Upgrade Staff to Lv. 2")
 	s1.day_number = 4
+	s1.pending_tips[0] = [2, 4]
+	s1.pending_tips[5] = [6]
+	s1.unpaid_operating_cost = 18
 	game1._save_progress()
 
 	check(SaveManagerScript.has_save(TEMP_SAVE_PATH), "Save file created on disk")
@@ -72,6 +75,9 @@ func _check() -> void:
 	var s2 = game2.simulation
 	check(s2.coins == expected_coins, "Loaded coins match saved coins")
 	check(s2.day_number == 4, "Loaded day_number is 4")
+	check(s2.unpaid_operating_cost == 18, "Loaded unpaid_operating_cost matches saved value")
+	check(s2.pending_tips.has(0) and s2.pending_tips[0] == [2, 4] and s2.pending_tips.has(5) and s2.pending_tips[5] == [6], "Loaded pending_tips preserves stacked tips per seat")
+	check(game2.tip_buttons.has(0) and game2.tip_buttons.has(5) and game2.tip_buttons.size() == 2, "Loaded pending_tips spawns TipCoin buttons")
 	check(s2.menu_level("americano") == 3, "Loaded Americano Lv. 3")
 	check(s2.menu_level("cookies_cokelat") == 2, "Loaded Cookies Cokelat Lv. 2")
 	check(s2.menu_level("cappuccino") == 1, "Loaded Cappuccino Lv. 1")
@@ -115,4 +121,8 @@ func _check() -> void:
 	SaveManagerScript.delete_save(TEMP_SAVE_PATH)
 	if not failed:
 		print("PASS: local JSON save/load persistence, derived stats/sprites sync, 2-step Reset Progress confirmation & wipe")
+	if is_instance_valid(game1):
+		game1.free()
+	if is_instance_valid(game2):
+		game2.free()
 	quit(1 if failed else 0)

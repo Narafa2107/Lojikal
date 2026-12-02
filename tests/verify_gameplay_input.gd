@@ -100,4 +100,6 @@ func _check() -> void:
 	check(game.simulation.coins == 0 and counter.get_node("Icon").scale == Vector2.ONE, "Reset cancels the coin pulse")
 	if not failed:
 		print("PASS: native input dispatch, automatic arrivals, world clicks ignored in both views, navigation excludes spawn, reset excludes spawn, mouse and touch tip claims, counter pulses")
+	if is_instance_valid(game):
+		game.free()
 	quit(1 if failed else 0)

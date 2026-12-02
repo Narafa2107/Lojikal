@@ -25,4 +25,6 @@ func _check() -> void:
 	game.get_node("HUD/Navigasi/AreaDuduk").pressed.emit()
 	assert(game.get_node("AreaDuduk").visible and not game.get_node("Dapur").visible)
 	print("PASS: landscape scenes, animation resources, 12 seat markers, depth sorting, navigation")
+	if is_instance_valid(game):
+		game.free()
 	quit()
