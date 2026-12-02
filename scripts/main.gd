@@ -7,6 +7,7 @@ const DISPLAY_CASE_EMPTY = preload("res://assets/sprites/final/etalaseKosong.png
 const DISPLAY_CASE_FULL = preload("res://assets/sprites/final/display_case.png")
 const GameStateScript = preload("res://scripts/game_state.gd")
 const UIThemeScript = preload("res://scripts/ui_theme.gd")
+const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const COUNTER_EXIT_FRACTION := 0.1
 
 const TABLE_NODE_GROUPS: Array[Array] = [
@@ -16,6 +17,7 @@ const TABLE_NODE_GROUPS: Array[Array] = [
 ]
 
 @onready var simulation = $Simulation
+@onready var audio_manager = $AudioManager
 var views: Array[Dictionary] = []
 var tip_buttons: Dictionary[int, TextureButton] = {}
 var _etalase_empty_tex: AtlasTexture
@@ -30,6 +32,9 @@ var _lamp_glows: Array[Sprite2D] = []
 var _kitchen_maker_base_scale: Vector2 = Vector2.ONE
 var _kitchen_microwave_base_scale: Vector2 = Vector2.ONE
 var _brew_tween: Tween
+var save_path: String = SaveManagerScript.DEFAULT_SAVE_PATH
+var persistence_enabled: bool = true
+var _reset_armed: bool = false
 
 
 func _ready() -> void:
@@ -72,11 +77,14 @@ func _ready() -> void:
 			"barista": $Dapur/Landscape/Konter_Landscape/Barista,
 			"walk_scale": Vector2(1.2, 1.2), "queue_gap": 70.0, "bubble_scale": 1.0}
 	]
-	simulation.coins_earned.connect($HUD/CoinCounter.show_balance)
+	simulation.coins_earned.connect(_on_coins_earned)
 	simulation.coins_spent.connect(func(total: int): $HUD/CoinCounter.show_balance(total, false))
 	simulation.menus_changed.connect(_on_menus_changed)
 	simulation.facilities_changed.connect(_sync_facilities)
 	simulation.brew_tapped.connect(_on_brew_tapped)
+	simulation.order_paid.connect(_on_order_paid)
+	simulation.tip_claimed.connect(_on_tip_claimed)
+	simulation.upgrade_purchased.connect(_on_upgrade_purchased)
 	simulation.day_ended.connect(_on_day_ended)
 	simulation.day_started.connect(_on_day_started)
 	simulation.tips_changed.connect(_sync_tip)
@@ -84,13 +92,33 @@ func _ready() -> void:
 	$HUD/MenuOverlay/MenuUpgrade.bind(simulation)
 	$HUD/MenuOverlay/MenuUpgrade.closed.connect(_close_menu_popup)
 	$HUD/MenuOverlay.gui_input.connect(_on_menu_overlay_input)
+	$HUD/SettingsOverlay.gui_input.connect(_on_settings_overlay_input)
+	$HUD/SettingsOverlay/SettingsPanel/Tutup.pressed.connect(_close_settings_popup)
+	$HUD/SettingsOverlay/SettingsPanel/ResetProgressButton.pressed.connect(_on_reset_progress_button_pressed)
+	var rows := $HUD/SettingsOverlay/SettingsPanel/Rows
+	rows.get_node("MusicRow/MusicSlider").value_changed.connect(_on_music_slider_changed)
+	rows.get_node("SfxRow/SfxSlider").value_changed.connect(_on_sfx_slider_changed)
+	rows.get_node("AmbienceRow/AmbienceSlider").value_changed.connect(_on_ambience_slider_changed)
+	rows.get_node("MusicRow/MusicSlider").drag_ended.connect(func(_changed: bool): audio_manager.save_settings())
+	rows.get_node("SfxRow/SfxSlider").drag_ended.connect(_on_sfx_slider_drag_ended)
+	rows.get_node("AmbienceRow/AmbienceSlider").drag_ended.connect(func(_changed: bool): audio_manager.save_settings())
+	_sync_settings_sliders()
 	$Dapur/Landscape/MenuDepanBoothLandscape/MenuBoardButton.pressed.connect(_open_menu_popup)
+	_connect_ui_button_sounds()
+	persistence_enabled = DisplayServer.get_name() != "headless"
+	if persistence_enabled:
+		SaveManagerScript.load_game(simulation, save_path)
 	$HUD/CoinCounter.show_balance(simulation.coins, false)
 	_on_menus_changed()
 	_sync_facilities()
 	_update_lighting()
 	_update_views(0.0)
 	_update_status()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_progress()
 
 
 func _make_atlas_texture(atlas_tex: Texture2D, region: Rect2) -> AtlasTexture:
@@ -237,6 +265,7 @@ func _setup_hud_theme() -> void:
 		if child is Control and child.name != "MenuOverlay":
 			child.theme = hud_theme
 	$HUD/DaySummaryOverlay/DaySummaryPanel.theme = hud_theme
+	$HUD/SettingsOverlay/SettingsPanel.theme = hud_theme
 
 	$HUD/BrewPanel/IconSlot.add_theme_stylebox_override("panel", UIThemeScript.make_icon_slot())
 	$HUD/Kopi.add_theme_stylebox_override("background", UIThemeScript.make_progress_bg())
@@ -247,11 +276,28 @@ func _setup_hud_theme() -> void:
 	$HUD/SeatPill/SeatIcon.texture = UIThemeScript.icon_chair_light()
 	$HUD/ClockPill/TimeIcon.texture = UIThemeScript.icon_sun()
 
-	var reset_btn: Button = $HUD/Ulangi
-	reset_btn.icon = UIThemeScript.icon_reset()
-	reset_btn.add_theme_stylebox_override("normal", UIThemeScript.make_espresso_button(false, false))
-	reset_btn.add_theme_stylebox_override("hover", UIThemeScript.make_espresso_button(true, false))
-	reset_btn.add_theme_stylebox_override("pressed", UIThemeScript.make_espresso_button(true, true))
+	var settings_btn: Button = $HUD/SettingsButton
+	settings_btn.icon = UIThemeScript.icon_gear()
+	settings_btn.add_theme_stylebox_override("normal", UIThemeScript.make_espresso_button(false, false))
+	settings_btn.add_theme_stylebox_override("hover", UIThemeScript.make_espresso_button(true, false))
+	settings_btn.add_theme_stylebox_override("pressed", UIThemeScript.make_espresso_button(true, true))
+
+	var settings := $HUD/SettingsOverlay/SettingsPanel
+	settings.get_node("HeaderIconBox").add_theme_stylebox_override("panel", UIThemeScript.make_icon_slot())
+	settings.get_node("HeaderIconBox/Icon").texture = UIThemeScript.icon_gear()
+	settings.get_node("Card").add_theme_stylebox_override("panel", UIThemeScript.make_card_style())
+	var settings_close: Button = settings.get_node("Tutup")
+	settings_close.add_theme_stylebox_override("normal", UIThemeScript.make_green_button(false, false))
+	settings_close.add_theme_stylebox_override("hover", UIThemeScript.make_green_button(true, false))
+	settings_close.add_theme_stylebox_override("pressed", UIThemeScript.make_green_button(false, true))
+	UIThemeScript.style_audio_slider(settings.get_node("Rows/MusicRow/MusicSlider"))
+	UIThemeScript.style_audio_slider(settings.get_node("Rows/SfxRow/SfxSlider"))
+	UIThemeScript.style_audio_slider(settings.get_node("Rows/AmbienceRow/AmbienceSlider"))
+	var reset_progress_btn: Button = settings.get_node("ResetProgressButton")
+	reset_progress_btn.icon = UIThemeScript.icon_reset()
+	reset_progress_btn.add_theme_stylebox_override("normal", UIThemeScript.make_danger_button(false, false))
+	reset_progress_btn.add_theme_stylebox_override("hover", UIThemeScript.make_danger_button(true, false))
+	reset_progress_btn.add_theme_stylebox_override("pressed", UIThemeScript.make_danger_button(false, true))
 
 	_style_nav_button($HUD/Navigasi/Dapur, UIThemeScript.icon_cup())
 	_style_nav_button($HUD/Navigasi/AreaDuduk, UIThemeScript.icon_chair())
@@ -316,11 +362,16 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if $HUD/MenuOverlay.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		_close_menu_popup()
-		get_viewport().set_input_as_handled()
-		return
-	if $Dapur.visible and not $HUD/MenuOverlay.visible and not $HUD/DaySummaryOverlay.visible and not simulation.day_paused:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		if $HUD/SettingsOverlay.visible:
+			_close_settings_popup()
+			get_viewport().set_input_as_handled()
+			return
+		if $HUD/MenuOverlay.visible:
+			_close_menu_popup()
+			get_viewport().set_input_as_handled()
+			return
+	if $Dapur.visible and not $HUD/MenuOverlay.visible and not $HUD/SettingsOverlay.visible and not $HUD/DaySummaryOverlay.visible and not simulation.day_paused:
 		var is_mouse_tap: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != -1
 		var is_touch_tap: bool = event is InputEventScreenTouch and event.pressed
 		if is_mouse_tap or is_touch_tap:
@@ -612,9 +663,66 @@ func _update_status() -> void:
 	$HUD/Keterangan.visible = making
 	$HUD/Kopi.visible = making
 	$HUD/TapHint.visible = $Dapur.visible and making
+	_update_kitchen_ambience()
+
+
+func _connect_ui_button_sounds() -> void:
+	var ui_buttons: Array[Node] = [
+		$HUD/Navigasi/AreaDuduk,
+		$HUD/Navigasi/Dapur,
+		$HUD/MenuButton,
+		$HUD/SettingsButton,
+		$HUD/SettingsOverlay/SettingsPanel/Tutup,
+		$HUD/SettingsOverlay/SettingsPanel/ResetProgressButton,
+		$HUD/DaySummaryOverlay/DaySummaryPanel/LanjutButton,
+		$Dapur/Landscape/MenuDepanBoothLandscape/MenuBoardButton,
+		$HUD/MenuOverlay/MenuUpgrade/Tutup,
+		$HUD/MenuOverlay/MenuUpgrade/Tabs/Minuman,
+		$HUD/MenuOverlay/MenuUpgrade/Tabs/Makanan,
+		$HUD/MenuOverlay/MenuUpgrade/Tabs/Fasilitas,
+	]
+	for node in ui_buttons:
+		if node is BaseButton and not node.pressed.is_connected(audio_manager.play_ui_click):
+			node.pressed.connect(audio_manager.play_ui_click)
+
+
+func _on_coins_earned(total: int) -> void:
+	$HUD/CoinCounter.show_balance(total)
+	_save_progress()
+
+
+func _on_order_paid(_menu_id: String, _amount: int) -> void:
+	audio_manager.play_cashier()
+
+
+func _on_tip_claimed(_slot: int, _amount: int) -> void:
+	audio_manager.play_coin_tip()
+
+
+func _on_upgrade_purchased(_kind: String) -> void:
+	audio_manager.play_upgrade()
+	_save_progress()
+
+
+func _save_progress() -> void:
+	if persistence_enabled:
+		SaveManagerScript.save_game(simulation, save_path)
+
+
+func _update_kitchen_ambience() -> void:
+	var brewing_coffee := false
+	if $Dapur.visible and not simulation.day_paused and simulation.active_order_id != -1:
+		var active = simulation.customer_by_id(simulation.active_order_id)
+		if not active.is_empty() and active.phase == "coffee":
+			var def: Dictionary = simulation.menu_def(str(active.get("menu_id", GameStateScript.STARTING_MENU_ID)))
+			if str(def.get("category", "drink")) == "drink":
+				brewing_coffee = true
+	audio_manager.set_kitchen_brew_ambience(brewing_coffee)
+	audio_manager.set_dining_ambience($AreaDuduk.visible and not simulation.day_paused)
 
 
 func _on_brew_tapped(_progress: float) -> void:
+	audio_manager.play_tap()
 	var maker: Sprite2D = $Dapur/Landscape/Konter_Landscape/MesinKopi
 	var microwave: Sprite2D = $Dapur/Landscape/Konter_Landscape/Microwave
 	if _brew_tween:
@@ -679,6 +787,7 @@ func _sync_facilities() -> void:
 
 func _on_day_ended(day: int, stats: Dictionary) -> void:
 	_close_menu_popup()
+	_close_settings_popup()
 	var panel := $HUD/DaySummaryOverlay/DaySummaryPanel
 	panel.get_node("Judul").text = "Ringkasan Hari %d" % day
 	panel.get_node("Rincian").text = (
@@ -699,12 +808,15 @@ func _on_day_ended(day: int, stats: Dictionary) -> void:
 	]
 	panel.get_node("LanjutButton").text = "Hari ke-%d →" % (day + 1)
 	$HUD/DaySummaryOverlay.show()
+	_update_kitchen_ambience()
+	_save_progress()
 
 
 func _on_day_started(_day: int) -> void:
 	$HUD/DaySummaryOverlay.hide()
 	_update_lighting()
 	_update_status()
+	_save_progress()
 
 
 func _on_next_day_pressed() -> void:
@@ -714,6 +826,7 @@ func _on_next_day_pressed() -> void:
 func _open_menu_popup() -> void:
 	if $HUD/DaySummaryOverlay.visible:
 		return
+	_close_settings_popup()
 	$HUD/MenuOverlay/MenuUpgrade.refresh()
 	$HUD/MenuOverlay/MenuUpgrade.show()
 	$HUD/MenuOverlay.show()
@@ -721,6 +834,89 @@ func _open_menu_popup() -> void:
 
 func _close_menu_popup() -> void:
 	$HUD/MenuOverlay.hide()
+
+
+func _open_settings_popup() -> void:
+	if $HUD/DaySummaryOverlay.visible:
+		return
+	_close_menu_popup()
+	_disarm_reset_button()
+	_sync_settings_sliders()
+	$HUD/SettingsOverlay.show()
+
+
+func _close_settings_popup() -> void:
+	_disarm_reset_button()
+	$HUD/SettingsOverlay.hide()
+
+
+func _disarm_reset_button() -> void:
+	_reset_armed = false
+	$HUD/SettingsOverlay/SettingsPanel/ResetProgressButton.text = "Reset Progress"
+
+
+func _on_reset_progress_button_pressed() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		$HUD/SettingsOverlay/SettingsPanel/ResetProgressButton.text = "Yakin hapus semua? Klik lagi"
+		return
+	reset_progress_from_zero()
+
+
+func reset_progress_from_zero() -> void:
+	_disarm_reset_button()
+	if persistence_enabled:
+		SaveManagerScript.delete_save(save_path)
+	_on_ulangi_pressed()
+	$HUD/MenuOverlay/MenuUpgrade.refresh()
+
+
+func _on_settings_button_pressed() -> void:
+	if $HUD/SettingsOverlay.visible:
+		_close_settings_popup()
+	else:
+		_open_settings_popup()
+
+
+func _on_settings_overlay_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var popup_rect: Rect2 = $HUD/SettingsOverlay/SettingsPanel.get_rect()
+		if not popup_rect.has_point(event.position):
+			_close_settings_popup()
+
+
+func _sync_settings_sliders() -> void:
+	var rows := $HUD/SettingsOverlay/SettingsPanel/Rows
+	var music_pct := roundi(audio_manager.music_volume * 100.0)
+	var sfx_pct := roundi(audio_manager.sfx_volume * 100.0)
+	var amb_pct := roundi(audio_manager.ambience_volume * 100.0)
+	rows.get_node("MusicRow/MusicSlider").set_value_no_signal(music_pct)
+	rows.get_node("MusicRow/Header/Value").text = "%d%%" % music_pct
+	rows.get_node("SfxRow/SfxSlider").set_value_no_signal(sfx_pct)
+	rows.get_node("SfxRow/Header/Value").text = "%d%%" % sfx_pct
+	rows.get_node("AmbienceRow/AmbienceSlider").set_value_no_signal(amb_pct)
+	rows.get_node("AmbienceRow/Header/Value").text = "%d%%" % amb_pct
+
+
+func _on_music_slider_changed(val: float) -> void:
+	audio_manager.set_music_volume(val / 100.0)
+	$HUD/SettingsOverlay/SettingsPanel/Rows/MusicRow/Header/Value.text = "%d%%" % roundi(val)
+
+
+func _on_sfx_slider_changed(val: float) -> void:
+	audio_manager.set_sfx_volume(val / 100.0)
+	$HUD/SettingsOverlay/SettingsPanel/Rows/SfxRow/Header/Value.text = "%d%%" % roundi(val)
+
+
+func _on_sfx_slider_drag_ended(_changed: bool) -> void:
+	audio_manager.save_settings()
+	if audio_manager.sfx_volume > 0.001:
+		audio_manager.play_ui_click()
+
+
+func _on_ambience_slider_changed(val: float) -> void:
+	audio_manager.set_ambience_volume(val / 100.0)
+	$HUD/SettingsOverlay/SettingsPanel/Rows/AmbienceRow/Header/Value.text = "%d%%" % roundi(val)
 
 
 func _on_menu_button_pressed() -> void:
@@ -742,6 +938,7 @@ func _on_area_duduk_pressed() -> void:
 	$Dapur.hide()
 	$HUD/Navigasi/AreaDuduk.button_pressed = true
 	$HUD/Navigasi/Dapur.button_pressed = false
+	_update_kitchen_ambience()
 
 
 func _on_dapur_pressed() -> void:
@@ -749,10 +946,12 @@ func _on_dapur_pressed() -> void:
 	$Dapur.show()
 	$HUD/Navigasi/AreaDuduk.button_pressed = false
 	$HUD/Navigasi/Dapur.button_pressed = true
+	_update_kitchen_ambience()
 
 
 func _on_ulangi_pressed() -> void:
 	_close_menu_popup()
+	_close_settings_popup()
 	$HUD/DaySummaryOverlay.hide()
 	simulation.reset()
 	for slot in tip_buttons.keys():
@@ -765,3 +964,4 @@ func _on_ulangi_pressed() -> void:
 	_update_lighting()
 	_update_views(0.0)
 	_update_status()
+	_update_kitchen_ambience()

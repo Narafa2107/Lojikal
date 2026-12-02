@@ -7,6 +7,9 @@ signal customer_left(id: int)
 signal menus_changed()
 signal facilities_changed()
 signal brew_tapped(progress: float)
+signal order_paid(menu_id: String, amount: int)
+signal tip_claimed(slot: int, amount: int)
+signal upgrade_purchased(kind: String)
 signal day_closing_started(day: int)
 signal day_ended(day: int, stats: Dictionary)
 signal day_started(day: int)
@@ -228,6 +231,7 @@ func upgrade_menu(menu_id: String) -> bool:
 	menu_levels[menu_id] = menu_level(menu_id) + 1
 	coins_spent.emit(coins)
 	menus_changed.emit()
+	upgrade_purchased.emit("menu:" + menu_id)
 	return true
 
 
@@ -285,6 +289,7 @@ func upgrade_coffee_maker() -> bool:
 	coffee_maker_level += 1
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("coffee_maker")
 	return true
 
 
@@ -311,6 +316,7 @@ func upgrade_microwave() -> bool:
 	microwave_level += 1
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("microwave")
 	return true
 
 
@@ -331,6 +337,7 @@ func unlock_next_table() -> bool:
 	unlocked_tables += 1
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("table")
 	return true
 
 
@@ -357,6 +364,7 @@ func upgrade_tip() -> bool:
 	tip_level += 1
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("tip")
 	return true
 
 
@@ -399,6 +407,7 @@ func upgrade_promo() -> bool:
 	arrival_countdown = minf(arrival_countdown, arrival_interval_max)
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("promo")
 	return true
 
 
@@ -426,6 +435,7 @@ func upgrade_comfort() -> bool:
 	patience_seconds = float(comfort_def().patience)
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("comfort")
 	return true
 
 
@@ -455,6 +465,7 @@ func upgrade_staff() -> bool:
 	_staff_tip_timer = 0.0
 	coins_spent.emit(coins)
 	facilities_changed.emit()
+	upgrade_purchased.emit("staff")
 	return true
 
 
@@ -508,6 +519,7 @@ func _complete_active_order(active: Dictionary) -> void:
 	day_stats.served += 1
 	day_stats.order_income += price
 	_credit(price)
+	order_paid.emit(str(active.menu_id), price)
 
 
 func spawn_customer() -> bool:
@@ -706,6 +718,7 @@ func claim_tip(slot: int) -> int:
 	tips_changed.emit(slot)
 	day_stats.tip_income += amount
 	_credit(amount)
+	tip_claimed.emit(slot, amount)
 	return amount
 
 
@@ -741,3 +754,52 @@ func reset() -> void:
 	_reset_menus()
 	menus_changed.emit()
 	facilities_changed.emit()
+
+
+func to_save_dict() -> Dictionary:
+	return {
+		"version": 1,
+		"coins": coins,
+		"day_number": day_number + 1 if day_paused else day_number,
+		"unlocked_tables": unlocked_tables,
+		"coffee_maker_level": coffee_maker_level,
+		"microwave_level": microwave_level,
+		"tip_level": tip_level,
+		"promo_level": promo_level,
+		"comfort_level": comfort_level,
+		"staff_level": staff_level,
+		"menu_levels": menu_levels.duplicate(),
+	}
+
+
+func load_save_dict(data: Dictionary) -> bool:
+	if data.is_empty():
+		return false
+	reset()
+	coins = maxi(0, int(data.get("coins", 0)))
+	day_number = maxi(1, int(data.get("day_number", 1)))
+	unlocked_tables = clampi(int(data.get("unlocked_tables", 1)), 1, MAX_TABLES)
+	coffee_maker_level = clampi(int(data.get("coffee_maker_level", 1)), 1, MAX_COFFEE_MAKER_LEVEL)
+	microwave_level = clampi(int(data.get("microwave_level", 1)), 1, MAX_MICROWAVE_LEVEL)
+	tip_level = clampi(int(data.get("tip_level", 1)), 1, MAX_TIP_LEVEL)
+	promo_level = clampi(int(data.get("promo_level", 1)), 1, MAX_PROMO_LEVEL)
+	comfort_level = clampi(int(data.get("comfort_level", 1)), 1, MAX_COMFORT_LEVEL)
+	staff_level = clampi(int(data.get("staff_level", 0)), 0, MAX_STAFF_LEVEL)
+
+	var promo := promo_def()
+	arrival_interval_min = float(promo.min_sec)
+	arrival_interval_max = float(promo.max_sec)
+	patience_seconds = float(comfort_def().patience)
+	arrival_countdown = first_arrival_seconds
+
+	var saved_menus: Variant = data.get("menu_levels", {})
+	if saved_menus is Dictionary:
+		for def in MENU_CATALOG:
+			var menu_id: String = def.id
+			if saved_menus.has(menu_id):
+				menu_levels[menu_id] = clampi(int(saved_menus[menu_id]), 0, MAX_MENU_LEVEL)
+	menu_levels[STARTING_MENU_ID] = maxi(1, menu_level(STARTING_MENU_ID))
+
+	menus_changed.emit()
+	facilities_changed.emit()
+	return true

@@ -163,7 +163,7 @@ func _check() -> void:
 		check(state.coins == expected_balance, "Each click credits one tip")
 	check(not game.tip_buttons.has(0) and state.claim_tip(0) == 0, "An empty tip cannot pay again")
 	check(game.get_node("HUD/CoinCounter/JumlahCoin").text == str(expected_balance), "HUD shows both kinds of credit")
-	game.get_node("HUD/Ulangi").pressed.emit()
+	game._on_ulangi_pressed()
 	check(state.customers.is_empty() and game.views[0].actors.is_empty(), "Reset clears reservations and sprites")
 	check(state.coins == 0 and state.pending_tips.is_empty() and game.tip_buttons.is_empty(), "Reset clears wallet and tips")
 	add_customer()

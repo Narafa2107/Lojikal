@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/loading_screen.gd" id="LoadingScript"]
+[ext_resource type="Shader" path="res://assets/shaders/gaussian_blur.gdshader" id="BlurShader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/final/BG_landscape_AreaDuduk.png" id="CafeBgTex"]
+[ext_resource type="Texture2D" path="res://icon.png" id="LogoTex"]
+
+[sub_resource type="ShaderMaterial" id="BlurPassH"]
+shader = ExtResource("BlurShader")
+shader_parameter/direction = Vector2(1, 0)
+shader_parameter/blur_span = 0.095
+shader_parameter/sigma = 11.0
+shader_parameter/radius = 24
+
+[sub_resource type="ShaderMaterial" id="BlurPassV"]
+shader = ExtResource("BlurShader")
+shader_parameter/direction = Vector2(0, 1)
+shader_parameter/blur_span = 0.168
+shader_parameter/sigma = 11.0
+shader_parameter/radius = 24
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("LoadingScript")
+
+[node name="BlurPassHViewport" type="SubViewport" parent="."]
+transparent_bg = false
+canvas_item_default_texture_filter = 1
+size = Vector2i(288, 162)
+render_target_update_mode = 4
+
+[node name="CafeBG" type="TextureRect" parent="BlurPassHViewport"]
+texture_filter = 2
+material = SubResource("BlurPassH")
+offset_right = 288.0
+offset_bottom = 162.0
+texture = ExtResource("CafeBgTex")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BlurredBackground" type="TextureRect" parent="."]
+texture_filter = 2
+material = SubResource("BlurPassV")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="WarmTintOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.07, 0.04, 0.22)
+
+[node name="CenterStage" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterStage"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LogoCard" type="PanelContainer" parent="CenterStage/VBox"]
+custom_minimum_size = Vector2(180, 180)
+layout_mode = 2
+size_flags_horizontal = 4
+pivot_offset = Vector2(90, 90)
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="CenterStage/VBox/LogoCard"]
+texture_filter = 1
+custom_minimum_size = Vector2(152, 152)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("LogoTex")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="CenterStage/VBox"]
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.973, 0.906, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "LOJIKAL"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterStage/VBox"]
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(0.965, 0.91, 0.784, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "Kedai Kopi Kampus"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterStage/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LoadingBar" type="ProgressBar" parent="CenterStage/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(360, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="CenterStage/VBox"]
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.973, 0.906, 1)
+theme_override_colors/font_outline_color = Color(0.22, 0.118, 0.071, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "Menyiapkan kedai... 0%"
+horizontal_alignment = 1
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.11, 0.06, 0.04, 0)
